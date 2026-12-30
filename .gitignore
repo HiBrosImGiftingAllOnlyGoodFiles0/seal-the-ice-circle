@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+Panda3D-*/
+*.log
+*.sav
+settings.json
+.settings-*.tmp
+qa/
+qa-*/
+qa2/
+build/
+dist/
+*.spec
+.seal-tools/
+Thumbs.db
+.DS_Store
