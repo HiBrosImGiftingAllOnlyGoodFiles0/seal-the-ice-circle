@@ -1,0 +1,62 @@
+newmtl ivory
+Kd 0.89 0.89 0.87
+illum 1
+
+newmtl rim
+Kd 0.72 0.73 0.72
+illum 1
+
+newmtl cavity
+Kd 0.27 0.28 0.29
+illum 1
+
+newmtl chrome
+Kd 0.7 0.71 0.72
+illum 1
+
+newmtl black
+Kd 0.15 0.15 0.15
+illum 1
+
+newmtl cloth
+Kd 0.72 0.72 0.7
+illum 1
+
+map_Kd ../ps1/cloth_liminal.png
+newmtl fold
+Kd 0.56 0.56 0.55
+illum 1
+
+map_Kd ../ps1/cloth_liminal.png
+newmtl skin
+Kd 0.73 0.75 0.76
+illum 1
+
+newmtl belly
+Kd 0.88 0.88 0.86
+illum 1
+
+newmtl flipper
+Kd 0.58 0.61 0.63
+illum 1
+
+newmtl eye
+Kd 0.045 0.045 0.045
+illum 1
+
+newmtl nose
+Kd 0.2 0.2 0.21
+illum 1
+
+newmtl highlight
+Kd 0.95 0.95 0.95
+illum 1
+
+newmtl wood
+Kd 0.57 0.54 0.51
+illum 1
+
+newmtl paper
+Kd 0.87 0.85 0.8
+illum 1
+

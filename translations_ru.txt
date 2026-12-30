@@ -1,0 +1,252 @@
+
+Behind the windows\nthere is nothing left.|За окнами\nбольше ничего нет.
+You brought it home.\nNow let it go.|Ты принёс его домой.\nТеперь отпусти.
+Inspect the mirror|Осмотреть зеркало
+Look for the bedside lamp.|Найди лампу у кровати.
+Find the letter under the television.|Найди письмо под телевизором.
+Look for the kitchen window.|Подойди к окну на кухне.
+Follow the sound in the kitchen.|Иди на звук в кухне.
+Carry the seal to the bathroom.|Отнеси тюленя в ванную.
+Inspect the mirror while the bath fills.|Осмотри зеркало, пока набирается ванна.
+Find the bathroom mirror.|Найди зеркало в ванной.
+Go back to the seal.|Вернись к тюленю.
+Take the seal with you.|Забери тюленя с собой.
+Go to the front door.|Подойди к входной двери.
+Approach the vortex.|Подойди к водовороту.
+Stay close to the seal.|Держись рядом с тюленем.
+Approach the circle in the ice.|Подойди к кругу во льду.
+Follow the sound back to the kitchen.|Вернись на звук в кухню.
+Return to the letter.|Вернись к письму.
+Find the bush.|Найди куст.
+Walk up to the bush.|Подойди к кусту.
+IV   /   THE RETURN|IV   /   ВОЗВРАЩЕНИЕ
+E / T / ESC   Close|E / T / ESC   Закрыть
+Inspect the lamp|Осмотреть лампу
+Look outside|Посмотреть в окно
+Put the seal in the bath|Положить тюленя в ванну
+Pet the seal|Погладить тюленя
+Pick up the seal|Взять тюленя
+Try the front door|Проверить входную дверь
+Enter the vortex|Войти в водоворот
+Jump into the circle|Прыгнуть в круг
+Investigate the sound|Проверить источник звука
+Go outside|Выйти на улицу
+Listen by the bush|Прислушаться у куста
+Approach the bush|Подойти к кусту
+I   /   THE ALARM|I   /   БУДИЛЬНИК
+II   /   THE WATER|II   /   ВОДА
+III   /   THE WHITE SILENCE|III   /   БЕЛАЯ ТИШИНА
+PAUSED|ПАУЗА
+BEGIN|НАЧАТЬ
+EXIT|ВЫХОД
+WASD - walk   E - interact / close letter   T - read   M - mute   ESC - pause|WASD — идти   E — действие   T — письмо   M — звук   ESC — пауза
+RESUME|ПРОДОЛЖИТЬ
+SETTINGS|НАСТРОЙКИ
+Could not save settings.|Не удалось сохранить настройки.
+Seal selection applies on next scene (or Begin).|Вид тюленя изменится в следующей сцене.
+BACK|НАЗАД
+Sound muted|Звук выключен
+Open the bedroom door|Открыть дверь спальни
+Silence the alarm|Выключить будильник
+Put the seal on the ice|Поставить тюленя на лёд
+Read the letter|Прочитать письмо
+Stay with the seal.|Останься с тюленем.
+Cold water:|Вода в ванне:
+Freezing:|Замерзание:
+The seal stops. The ice markers are pointing in different directions.|Тюлень остановился. Ледовые указатели смотрят в разные стороны.
+The alarm stopped. The room did not become quieter.|Будильник замолчал. В комнате тише не стало.
+Nine lights. One switch changes the others.|Девять лампочек. Один переключатель меняет остальные.
+Nothing outside. Three knocks, then a sound behind you.|За окном пустота. Три стука. Потом звук за твоей спиной.
+For a moment, the mirror is empty.|На мгновение зеркало стало пустым.
+Something has changed. Compare your memories of the kitchen.|Что-то изменилось. Сравни два воспоминания о кухне.
+A reply circles the street. Find the strongest signal.|Ответ блуждает по улице. Найди самый сильный сигнал.
+The television repeats three broken transmissions.|Телевизор повторяет три обрывка передачи.
+The clock reads 8:88. You hear the same sound again.|На часах 8:88. Снова тот же звук.
+Sound volume|Громкость
+The pipes fall quiet. A voice whispers: do not leave it alone.|Трубы затихают. Голос шепчет: не оставляй его одного.
+The cold sent you back. Stay close to the seal.|Холод вернул тебя назад. Держись рядом с тюленем.
+The ice cracks. Follow the seal around it.|Лёд треснул. Обойди трещину за тюленем.
+The chain rattles. Water spills through the gap.|Цепочка звенит. Из щели льётся вода.
+You brought it home.|Ты принёс его домой.
+It learned your voice.|Оно запомнило твой голос.
+The water kept the memory.|Вода сохранила воспоминание.
+The circle took it back.|Круг забрал его обратно.
+You returned alone.|Ты вернулся один.
+Now open the door.|Теперь открой дверь.
+Let it choose.|Пусть оно само выберет.
+THE COLD SWITCHBOARD|ХОЛОДНЫЙ ЩИТОК
+Restore the bedside switchboard.|Почини щиток у кровати.
+A VOICE BETWEEN CHANNELS|ГОЛОС МЕЖДУ КАНАЛАМИ
+Tune the television receiver.|Настрой телевизионный приёмник.
+THREE PIPES|ТРИ ТРУБЫ
+Balance the bath valves.|Отрегулируй вентили ванны.
+THE MIRROR REMEMBERS|ЗЕРКАЛО ПОМНИТ
+Repeat the reflection.|Повтори знаки в отражении.
+THE FOUR RINGS|ЧЕТЫРЕ КОЛЬЦА
+Release the front door chain.|Открой замок дверной цепочки.
+UNDER THE ICE|ПОДО ЛЬДОМ
+Read the ice markers beside the seal.|Проверь указатели рядом с тюленем.
+SIX WITNESSES|ШЕСТЬ СВИДЕТЕЛЕЙ
+Arrange the witnesses at the circle.|Пробуди свидетелей у круга.
+THIS WAS YOUR HOME|ЭТО БЫЛ ТВОЙ ДОМ
+Compare the two memories of the room.|Сравни два воспоминания о комнате.
+THE LETTER IN PIECES|ПИСЬМО В ОБРЫВКАХ
+Restore the final letter.|Восстанови последнее письмо.
+WHO IS CALLING?|КТО ЗОВЁТ?
+Find the source of the echo.|Найди источник эха.
+Switch off every cell. Each press also flips its four neighbours.|Погаси все лампочки. Нажатие меняет выбранную клетку и её соседей.
+Turn three valves until the pressure gauges read 5 / 7 / 5.|Поворачивай вентили, пока манометры не покажут 5 / 7 / 5.
+Pipe diagram    LEFT = 2A+B    MIDDLE = B+2C    RIGHT = A+C|Схема труб: СЛЕВА = 2A+B   ПО ЦЕНТРУ = B+2C   СПРАВА = A+C
+The chain has four numbered rings. The answer woke you up.|На замке четыре кольца с цифрами. Ответ разбудил тебя.
+Scratched into the lock    H H : M M|На замке выцарапано: Ч Ч : М М
+Trace connected safe ice from START to EXIT. Diagonals break the line.|Проложи путь от СТАРТА к ВЫХОДУ. По диагонали ходить нельзя.
+Wake the six witnesses in the order written on the ice.|Пробуди шесть свидетелей в порядке, указанном на льду.
+Put the fragments in story order. Start with bringing the seal home.|Сложи обрывки по порядку событий. Сначала тюлень попал домой.
+Listen for the strongest reply. It changes direction each time.|Ищи самый сильный ответ. После каждого ответа направление меняется.
+RESET|СБРОС
+Transmission|Передача
+/3. Recover the three parts of the warning.|/3. Восстанови три части предупреждения.
+LISTEN|СЛУШАТЬ
+Carrier note|Частота в записке
+.0 MHz. Fine tune until the bars are full.|.0 МГц. Найди частоту с полной шкалой сигнала.
+OPEN WATER|ПУСТИТЬ ВОДУ
+Reflection|Отражение
+/3. WATCH, then repeat the symbols in order.|/3. Нажми ПОСМОТРЕТЬ, затем повтори порядок знаков.
+WATCH|ПОСМОТРЕТЬ
+The mirror clouds over. Watch and try this pattern again.|Зеркало затуманилось. Посмотри и повтори этот узор ещё раз.
+Your turn.|Твоя очередь.
+RELEASE|ОТКРЫТЬ
+Already marked. Choose the next tile.|Уже отмечено. Выбери следующую клетку.
+A crack interrupts the route. Start from the lower left.|Путь оборвала трещина. Начни снова с левого нижнего угла.
+The witnesses fall silent. Begin with the moon.|Свидетели замолчали. Начни с луны.
+Memory|Воспоминание
+/2. Mark three objects that changed.|/2. Отметь три изменившихся предмета.
+That memory is unchanged. Compare the two columns.|Этот предмет не изменился. Сравни два столбца.
+That happened later. Choose the next part of your journey.|Это случилось позже. Выбери следующее событие.
+Echo|Эхо
+/4. Turn toward the strongest reply, then ANSWER.|/4. Повернись к сильнейшему сигналу и нажми ОТВЕТИТЬ.
+ANSWER|ОТВЕТИТЬ
+BACK  /  ESC|НАЗАД  /  ESC
+HINT|ПОДСКАЗКА
+A press flips the selected cell and its neighbours. Try corners first.|Нажатие меняет клетку и соседние клетки. Начни с углов.
+Use the frequency printed in the recovered transmission.|Используй частоту, указанную в записке под шкалой.
+A=2, B=1, C=3 balances all three gauges.|Поставь A=2, B=1, C=3, чтобы выровнять давление.
+WATCH can replay the current pattern as often as you need.|Кнопка ПОСМОТРЕТЬ повторит текущий узор сколько угодно раз.
+The bedside clock was 2:17. Add a zero at the front.|Часы у кровати показывали 2:17. Добавь ноль в начало.
+Safe ice is marked by a small white dash. Follow adjacent tiles.|Безопасный лёд отмечен чёрточкой. Выбирай соседние клетки.
+Start at MOON, then follow each arrow on the note.|Начни с ЛУНЫ и следуй стрелкам в записке.
+Compare each named object in the left and right memory.|Сравни каждый предмет в левом и правом воспоминании.
+Home, voice, water, circle, return, open, choose.|Дом, голос, вода, круг, возвращение, дверь, выбор.
+Track the strongest signal. The source moves after each reply.|Найди самый сильный сигнал. После ответа источник переместится.
+Switches pressed|Нажатий
+Only static. The signal is too weak.|Только помехи. Сигнал слишком слабый.
+The pipes hammer. Balance all three gauges before opening.|Трубы стучат. Сначала выровняй показания трёх манометров.
+Your reflection|Твой ответ
+The reflection changes. Watch the next pattern.|Отражение меняется. Посмотри следующий узор.
+The chain pulls tighter. Remember the first clock.|Цепочка натянулась. Вспомни первые часы.
+START|СТАРТ
+Safe tiles|Клеток пути
+REMEMBERED                 NOW|В ВОСПОМИНАНИИ              СЕЙЧАС
+Changes found|Найдено отличий
+Fragments restored|Восстановлено обрывков
+The street swallows your voice. Turn toward a stronger reply.|Улица поглощает твой голос. Ищи более сильный ответ.
+The lamp wakes. A note waits beneath the television.|Лампа ожила. Под телевизором ждёт записка.
+A voice: the windows were never meant to open.|Голос: эти окна никогда не должны были открываться.
+The pressure settles. Look at the mirror.|Давление выровнялось. Посмотри на зеркало.
+The reflection moves a moment after you do.|Отражение повторяет твоё движение с опозданием.
+The chain drops into the water.|Цепочка падает в воду.
+The markers light up. The seal trusts you to follow.|Указатели зажглись. Тюлень ждёт, что ты пойдёшь следом.
+Six witnesses. One empty place.|Шесть свидетелей. Одно пустое место.
+The room remembers someone who has already left.|Комната помнит того, кто уже ушёл.
+You can open the door now.|Теперь можно открыть дверь.
+The answer comes from inside the leaves.|Ответ доносится из листвы.
+MHz|МГц
+SIGNAL|СИГНАЛ
+GAUGES|МАНОМЕТРЫ
+Awake|Пробуждены
+DIRECTION|НАПРАВЛЕНИЕ
+deg|град.
+REPLY|ОТВЕТ
+A different voice answers from another direction.|Другой голос отвечает с другой стороны.
+Do not trust the reflection.|Не доверяй отражению.
+Return it to the circle.|Верни его в круг.
+MOON|ЛУНА
+DOOR|ДВЕРЬ
+EYE|ГЛАЗ
+WAVE|ВОЛНА
+HAND|РУКА
+SEAL|ТЮЛЕНЬ
+CLOCK|ЧАСЫ
+LAMP|ЛАМПА
+WINDOW|ОКНО
+CUP|КРУЖКА
+PHOTO|ФОТО
+CHAIR|СТУЛ
+TV|ТВ
+ON|ВКЛ
+BLACK|ЧЁРНОЕ
+WHITE|БЕЛОЕ
+STRAIGHT|РОВНО
+EMPTY|ПУСТО
+STATIC|ПОМЕХИ
+CLOSED|ЗАКРЫТА
+RED|КРАСНАЯ
+TILTED|НАКЛОНЕНО
+OFF|ВЫКЛ
+SILENT|ТИШИНА
+SEAL MODEL|ВИД ТЮЛЕНЯ
+VOLUME|ГРОМКОСТЬ
+EFFECTS|ЭФФЕКТЫ
+HINTS|ПОДСКАЗКИ
+SENSITIVITY|ЧУВСТВИТЕЛЬНОСТЬ
+FULLSCREEN|НА ВЕСЬ ЭКРАН
+BLUR|РАЗМЫТИЕ
+LANGUAGE|ЯЗЫК
+original|исходный
+generated|новый
+True|вкл.
+False|выкл.
+The End|Конец
+Story & original seal: creator|Сюжет и исходный тюлень: автор игры
+Main menu|Главное меню
+
+Click the five glowing lights. Each button controls only its own light.|Нажми пять светящихся лампочек. Каждая кнопка меняет только свою лампочку.
+/2. Recover the two parts of the warning.|/2. Восстанови две части предупреждения.
+WATCH the three symbols, then repeat. The order stays in the hint.|Посмотри три знака и повтори. Порядок всегда виден в подсказке.
+Not that symbol. Your previous answers are safe.|Другой знак. Правильные ответы сохранены.
+Cracked ice. Your route is safe; choose another adjacent tile.|Здесь трещина. Пройденный путь сохранён, выбери другую соседнюю клетку.
+Not this witness. Follow the order in the hint.|Другой свидетель. Следуй порядку в подсказке.
+Mark three changed objects. Correct answers stay highlighted.|Отметь три изменившихся предмета. Верные ответы остаются выделенными.
+/2. Turn toward the strongest reply, then ANSWER.|/2. Найди сильнейший сигнал и нажми ОТВЕТИТЬ.
+Only the bright ON buttons need pressing. Dark cells stay off.|Нажимай только светлые кнопки ВКЛ. Тёмные клетки трогать не нужно.
+Required frequency|Нужная частота
+Set A=2, B=1, C=3, then press OPEN WATER.|Поставь A=2, B=1, C=3 и нажми ПУСТИТЬ ВОДУ.
+Order|Порядок
+Next|Далее
+Code  0 2 1 7. Set the final ring to 7, then RELEASE.|Код 0 2 1 7. Поставь последнее кольцо на 7 и нажми ОТКРЫТЬ.
+Next safe tile|Следующая клетка
+. Tiles are numbered by rows.|. Клетки пронумерованы по строкам.
+Changed objects  CLOCK / CUP / PHOTO|Изменились ЧАСЫ / КРУЖКА / ФОТО.
+Choose fragment|Выбери обрывок
+Turn to|Повернись на
+deg, then ANSWER.|град. и нажми ОТВЕТИТЬ.
+
+The alarm stopped. A letter waits under the television.|Будильник замолчал. Под телевизором ждёт письмо.
+You wake to ringing ears. The apartment is burning. Get outside.|Ты просыпаешься от звона в ушах. Квартира горит. Выбирайся на улицу.
+The apartment is burning. Get to the front door.|Квартира горит. Доберись до входной двери.
+Your knees give way. Cold grass. The stars are still here.|Ноги подкашиваются. Холодная трава. Звёзды всё ещё здесь.
+It found its way home. Above the fire, the seal is made of stars.|Оно нашло дорогу домой. Над пожаром тюлень соткан из звёзд.
+Get outside|Выйти на улицу
+Close your eyes|Закрыть глаза
+IV   /   THE LAST NIGHT|IV   /   ПОСЛЕДНЯЯ НОЧЬ
+Live wires! Keep to the centre.|Провода под напряжением! Держись середины коридора.
+E - Close your eyes|E — Закрыть глаза
+Health|Здоровье
+Heat|Жар
+Too hot! Step away from the flames.|Жарко! Отойди от огня.
+Try again. Keep to the middle of the corridor.|Попробуй ещё раз. Держись середины коридора.
+QUALITY|ГРАФИКА
+TEXTURES|ТЕКСТУРЫ
+BRIGHTNESS|ЯРКОСТЬ
+STATS|СЧЁТЧИК FPS
+
