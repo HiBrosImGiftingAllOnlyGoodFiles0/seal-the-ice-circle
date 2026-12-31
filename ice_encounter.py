@@ -1,4 +1,5 @@
-from math import atan2, degrees, hypot
+from math import atan2, degrees, hypot, sin
+from leads import half
 
 from ursina import Entity, Mesh, color
 
@@ -38,7 +39,7 @@ class IceEncounter:
         # Narrow dark splits lie just above the textured ice.
         vertices = []
         for x, z, width in points:
-            vertices.extend(((x, .017, z - width / 2), (x, .017, z + width / 2)))
+            vertices.extend(((x, .017, z - 2 - width / 2), (x, .017, z - 2 + width / 2)))
         triangles = []
         for i in range(0, len(vertices) - 2, 2):
             triangles.extend(((i, i + 2, i + 1), (i + 1, i + 2, i + 3)))
@@ -53,7 +54,7 @@ class IceEncounter:
         triggered = False
         if self.age is not None:
             self.age += dt
-        elif seal.z >= CRACK_TRIGGER_Z and hypot(seal.x - player.x, seal.z - player.z) < 7:
+        elif seal.z >= CRACK_TRIGGER_Z and seal.z-player.z<6.8:
             self.age = 0.0
             self.crack.enabled = True
             triggered = True
@@ -64,18 +65,18 @@ class IceEncounter:
         )
         if self.seal_paused:
             dx, dz = player.x - seal.x, player.z - seal.z
-        elif hypot(seal.x - player.x, seal.z - player.z) < 7:
-            next_z = min(28, seal.z + speed * dt)
+        elif seal.z-player.z<6.8:
+            next_z = min(34.2, seal.z + speed * dt)
             # The seal goes around the right tip and rejoins the original path.
             detour = max(0, min(1, (next_z - CRACK_TRIGGER_Z) / 2.6, (12.5 - next_z) / 2.8))
-            next_x = 1.65 * detour * detour * (3 - 2 * detour)
+            next_x = (half(next_z,1)+.95+.24*sin(next_z*.8))*min(1.,max(0.,(34.2-next_z)/3.48))
             dx, dz = next_x - seal.x, next_z - seal.z
             seal.x, seal.z = next_x, next_z
         else:
             return triggered
 
         if abs(dx) + abs(dz) > 1e-5:
-            direction = degrees(atan2(dx, dz)) + facing_offset
+            direction = degrees(atan2(dx, dz)) + (180 if facing_offset else -115)
             turn = (direction - seal.rotation_y + 180) % 360 - 180
             seal.rotation_y += turn * min(1, dt * 10)
         return triggered

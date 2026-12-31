@@ -82,6 +82,8 @@ class Darkroom:
 
     def build(self):
         g=self.g;w=g['world'];prop=g['Prop']
+        from airborne import drift
+        drift(g,(0,1.56,.72),(6,2.8,4.3,.024),(1.,.51,.38),.54,262)
         group=Batch(w);b=group.box
         dark=(51,57,59);glass=(86,114,105);cream=(208,203,181);brass=(201,135,73)
         def solid(pos,size,tint,kind):

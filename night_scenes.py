@@ -19,10 +19,13 @@ def box(g,parent,xyz,dim,rgb,kind=None):
     if kind:g['surface'](e,kind)
     return e
 
+from airborne import drift
+
 class Bed:
     def __init__(self,g):
         self.g=g
         world=g['world']; make=g['Prop']
+        drift(g,(0,.48,.23),(1.85,.74,1.72,.009),(.69,.82,1.),.27,106)
         camera.position=(0,1.06,-.66);camera.rotation=(55,0,0);camera.fov=61
         g['night']=True
         scene.set_shader_input('mist_color',Vec4(.03,.05,.08,0))
@@ -161,6 +164,7 @@ class Shore:
         camera.position=(0,1.02,-4.45);camera.rotation=(6,0,0);camera.fov=63
         w.set_shader_input('lateral',-.48)
         sky=g['Prop'](parent=w,model='quad',z=42,scale=(130,100),shader=fx.dawn,double_sided=True)
+        drift(g,(0,1.58,6),(12,3.1,13,.042),(1.,.88,.72),-.76,478)
         self.floe=ice_shelf(w,-.48,.063,.58,1.09,.91,rng)
         for i in range(28):
             ice_shelf(w,(-1 if i%2 else 1)*rng.uniform(2.7,16),.01,rng.uniform(4,28),

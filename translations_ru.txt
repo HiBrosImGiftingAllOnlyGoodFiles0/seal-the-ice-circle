@@ -3,7 +3,7 @@ Behind the windows\nthere is nothing left.|За окнами\nбольше ни�
 You brought it home.\nNow let it go.|Ты принёс его домой.\nТеперь отпусти.
 Inspect the mirror|Осмотреть зеркало
 Look for the bedside lamp.|Найди лампу у кровати.
-Find the letter under the television.|Найди письмо под телевизором.
+Find the letter by the cups.|Возьми письмо рядом с чашками.
 Look for the kitchen window.|Подойди к окну на кухне.
 Follow the sound in the kitchen.|Иди на звук в кухне.
 Carry the seal to the bathroom.|Отнеси тюленя в ванную.
@@ -12,8 +12,8 @@ Find the bathroom mirror.|Найди зеркало в ванной.
 Go back to the seal.|Вернись к тюленю.
 Take the seal with you.|Забери тюленя с собой.
 Go to the front door.|Подойди к входной двери.
-Approach the vortex.|Подойди к водовороту.
-Stay close to the seal.|Держись рядом с тюленем.
+Return to the vortex in the bath.|Вернись к ванне. В воде водоворот.
+Stay close to the seal.|Иди вдоль берега. Тюлень плывёт справа.
 Approach the circle in the ice.|Подойди к кругу во льду.
 Follow the sound back to the kitchen.|Вернись на звук в кухню.
 Return to the letter.|Вернись к письму.
@@ -28,7 +28,7 @@ Pet the seal|Погладить тюленя
 Pick up the seal|Взять тюленя
 Try the front door|Проверить входную дверь
 Enter the vortex|Войти в водоворот
-Jump into the circle|Прыгнуть в круг
+Call the circle|Позвать тюленей
 Investigate the sound|Проверить источник звука
 Go outside|Выйти на улицу
 Listen by the bush|Прислушаться у куста
@@ -48,8 +48,10 @@ BACK|НАЗАД
 Sound muted|Звук выключен
 Open the bedroom door|Открыть дверь спальни
 Silence the alarm|Выключить будильник
-Put the seal on the ice|Поставить тюленя на лёд
-Read the letter|Прочитать письмо
+Release the seal into the sea|Отпустить тюленя в воду
+The chain rattles. Water churns in the bathtub.|Цепочка звякнула. В ванне забурлила вода.
+E / T / J / ESC   Close|E / T / J / ESC   Закрыть
+Read the letter|Взять и прочитать письмо
 Stay with the seal.|Останься с тюленем.
 Cold water:|Вода в ванне:
 Freezing:|Замерзание:
@@ -64,7 +66,7 @@ The television repeats three broken transmissions.|Телевизор повто
 The clock reads 8:88. You hear the same sound again.|На часах 8:88. Снова тот же звук.
 Sound volume|Громкость
 The pipes fall quiet. A voice whispers: do not leave it alone.|Трубы затихают. Голос шепчет: не оставляй его одного.
-The cold sent you back. Stay close to the seal.|Холод вернул тебя назад. Держись рядом с тюленем.
+The cold sent you back. Stay close to the seal.|Холод вернул тебя назад. Иди вдоль берега. Тюлень плывёт справа.
 The ice cracks. Follow the seal around it.|Лёд треснул. Обойди трещину за тюленем.
 The chain rattles. Water spills through the gap.|Цепочка звенит. Из щели льётся вода.
 You brought it home.|Ты принёс его домой.
@@ -231,7 +233,7 @@ Choose fragment|Выбери обрывок
 Turn to|Повернись на
 deg, then ANSWER.|град. и нажми ОТВЕТИТЬ.
 
-The alarm stopped. A letter waits under the television.|Будильник замолчал. Под телевизором ждёт письмо.
+The alarm stopped. A letter waits by the cups.|Будильник замолчал. Письмо лежит рядом с чашками.
 You wake to ringing ears. The apartment is burning. Get outside.|Ты просыпаешься от звона в ушах. Квартира горит. Выбирайся на улицу.
 The apartment is burning. Get to the front door.|Квартира горит. Доберись до входной двери.
 Your knees give way. Cold grass. The stars are still here.|Ноги подкашиваются. Холодная трава. Звёзды всё ещё здесь.

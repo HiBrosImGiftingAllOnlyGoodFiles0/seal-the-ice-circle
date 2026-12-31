@@ -24,7 +24,7 @@ if not SMOKE and sys.platform=='win32' and window_icon.is_file():
 if SMOKE:
     camera.ui_lens.set_film_size(camera._ui_size*.5*16/9,camera._ui_size*.5)
     type(mouse).locked=property(lambda self:getattr(self,'_locked',False),lambda self,value:setattr(self,'_locked',value))
-window.title='Seal: The Ice Circle | Beta 0.9.0 / 2'; window.color=color.black; window.fps_counter.enabled=False
+window.title='Seal: The Ice Circle | Beta 0.9.0 / 2 Ember'; window.color=color.black; window.fps_counter.enabled=False
 camera.clip_plane_far=150
 camera.clip_plane_near = .047
 for debug_name in ("entity_counter","collider_counter","exit_button"):
@@ -68,14 +68,15 @@ def surface(e,kind):
 def material(kind):
     from panda3d.core import Filename
     path=ROOT/'assets'/'surfaces'/f"{kind}_{settings['textures']}.jpg"
-    t=app.loader.loadTexture(Filename.fromOsSpecific(str(path)))
+    # Prefer a relative asset path, including for installs in Unicode folders.
+    t=app.loader.loadTexture(Filename.fromOsSpecific(str(path.relative_to(ROOT))))
     t.setMinfilter(PandaTexture.FT_linear_mipmap_linear)
     t.setMagfilter(PandaTexture.FT_linear)
     t.setAnisotropicDegree(4)
     return t
 
 def apply_relief():
-    scene.set_shader_input('relief',{'off':0.,'medium':.65,'high':1.25}[settings['relief']])
+    scene.set_shader_input('relief',{'off':0.,'medium':.91,'high':1.46}[settings['relief']])
 
 def refresh_maps():
     apply_relief()
@@ -159,7 +160,8 @@ def handmade(name,pos,size,rot=0,solid=False):
 
 class GroundedController(FirstPersonController):
     def jump(self):
-        return
+        if storm and storm.t is None and not (pause_panel.enabled or options.enabled or stations.panel.enabled or letter_panel.enabled):
+            storm.leap.begin()
     def update(self):
         if letter_panel.enabled or stations.panel.enabled:
             return
@@ -282,6 +284,7 @@ def animate_seal(dt):
 def prop(name,pos,scale=1,rot=0):return model(P+name+'.obj',pos,scale,rot)
 from weather import Weather
 particle_mode=None
+airborne=None
 weather=None
 def start_particles(mode):
     global weather,particle_mode
@@ -295,7 +298,11 @@ apartment_details = None
 aftermath = None
 
 
+storm=None
 def clear():
+    global polar_ocean,storm
+    if storm:destroy(storm.icon);storm=None;player.camera_pivot.y=1.78
+    polar_ocean=None
     bathroom.detach()
     global particle_mode, ice_encounter, alarm, noise, bath_sound, wind, apartment_details
     apartment_details = None
@@ -304,7 +311,8 @@ def clear():
     alarm = noise = bath_sound = wind = None
     letter_panel.enabled = False
     ice_encounter = None
-    global weather
+    global weather,airborne
+    airborne=None
     weather=None; particle_mode=None
     horror.clear()
     global world,seal,portal,water_obj,family,carrying
@@ -323,19 +331,20 @@ FIRST_LETTER = 'Behind the windows\nthere is nothing left.'
 SECOND_LETTER = 'You brought it home.\nNow let it go.'
 letter_panel = Entity(parent=camera.ui, z=-.35, enabled=False)
 Entity(parent=letter_panel, model='quad', scale=(5, 2), color=color.rgba32(5, 7, 9, 215), z=.05)
-Entity(parent=letter_panel, model='quad', scale=(.70, .50), color=color.rgb32(32, 30, 27), z=.02)
-letter_text = Text(parent=letter_panel, text=FIRST_LETTER, origin=(0, 0), scale=1.65, color=color.rgb32(224, 214, 194))
-Text(parent=letter_panel, text='E / T / ESC   Close', origin=(0, 0), y=-.17, color=color.light_gray)
+paper_card=Entity(parent=letter_panel, model='quad', scale=(.72,.514),z=.02)
+apply_tex(paper_card,'assets/paper.jpg')
+letter_text = Text(parent=letter_panel, text=FIRST_LETTER, origin=(0, 0), scale=1.36, color=color.rgb32(54,40,30))
+Text(parent=letter_panel, text='E / T / J / ESC   Close', origin=(0, 0), y=-.213,scale=.82,color=color.rgb32(100,64,47))
 BEDROOM_DOOR_POS = (-5, 0, 4)
-BATH_POS=(9,0,-3.8)
-MIRROR_ACTION = ('Inspect the mirror', (10.45, 0, -2.65), 2)
+BATH_POS=(9.97,0,-4.05)
+MIRROR_ACTION = ('Inspect the mirror', (8.25, 0, -2.65), 2)
 BATH_FULL = 100
 BATH_WATER_LOW = .157
 BATH_WATER_HIGH = .55
 BATH_FILL_SECONDS = 7
 ICE_SEAL_SPEED = 1.65
 DOOR_POS=(5,0,-7.8)
-PORTAL_POS=(5,0,-6.5)
+PORTAL_POS=(BATH_POS[0],.584,BATH_POS[2])
 
 
 @lru_cache(None)
@@ -404,15 +413,17 @@ def furnish():
         part((x,1.42,z-.09),(w+.15,.08,.23),wood)
     window(-7,6.88); window(0,7.88,2); window(7,7.88,1.4)
     # Bedroom: wardrobe, bedside cabinet and elevated old CRT TV.
-    part((-10.45,1.05,2.1),(.8,2.1,1.5),wood,True)
-    part((-10.02,1.05,2.1),(.035,1.95,.025),(40,40,40))
+    part((-6.53,.46,1.59),(2.42,.92,.79),wood,True)
+    part((-6.53,.46,2),(.035,.84,.025),(40,40,40))
     for x,tilt in [(-10.0,-5),(-7.5,5)]:
         cabinet=part((x,.32,6.0),(.65,.64,.65),wood,True); cabinet.rotation_z=tilt
     part((-10,.73,6),(.34,.18,.22),(55,55,55))
     bedside_clock=Text(parent=world,text='2:17',position=(-10,.75,5.875),scale=3,color=color.rgb32(125,125,125),origin=(0,0),double_sided=True)
     lamp=model(L+'lamp.obj',(-7.5,.66,6),1,0,(125,125,125)); lamp.rotation_z=12
+    part((-10,.32,2.08),(.85,.64,.77),wood,True)
     appliances(globals())
-    letter=part((-.9,.631,7.006),(.39,.012,.198),(248,227,184)); letter.rotation_y=9
+    from ember import letter_table
+    letter=letter_table(globals())
     sofa=model(L+'sofa.obj',(1.4,0,6.9),1,0,(150,150,150))
     from ursina.collider import BoxCollider
     sofa.collider=BoxCollider(sofa,center=Vec3(0,.45,0),size=Vec3(2.1,.9,.85))
@@ -448,10 +459,13 @@ def furnish():
     part((8.35,.98,3.3),(.65,.05,.52),metal)
     part((8.65,1.12,3.3),(.08,.25,.08),metal)
     # Bathroom fixtures at the far wall, away from doorway and bath.
-    model(L+'toilet.obj',(10.45,0,-5.35),1,0,(185,185,185))
+    model(L+'toilet.obj',(-.23,0,-2.76),1,-90,(185,185,185))
+    model(L+'sink.obj',(-.37,0,-5.12),1,-90,(190,202,210))
+    part((-.84,1.69,-5.12),(.06,.96,1.16),metal)
+    part((-.798,1.69,-5.12),(.022,.87,1.06),(109,156,172))
     part((7.55,.43,-5.45),(.65,.86,.65),metal,True)
     part((7.55,.45,-5.10),(.42,.42,.04),(45,45,45))
-    model(L+'sink.obj',(10.45,0,-2.65),1.13,0,(185,185,185))
+    model(L+'sink.obj',(8.25,0,-2.65),1.13,0,(185,185,185))
 
     # Entrance coat hooks and mat.
     part((3.15,1.75,-6.1),(.12,.25,1.1),wood)
@@ -482,11 +496,11 @@ def furnish():
     model(L+'cup.obj',(3.7,.76,4.5),1,0,(185,185,185))
     model(L+'plate.obj',(4.1,.013,4.1),.95,0,(175,175,175))
     global pillow
-    pillow=model(L+'pillow.obj',(-8.8,.82,6.02),1,0,(190,190,190))
-    model(L+'blanket.obj',(-8.8,.77,5.06),1,0,(130,130,130))
+    pillow=model(L+'pillow.obj',(-10.24,.82,4),1,-90,(190,190,190))
+    model(L+'blanket.obj',(-9.28,.77,4),1,-90,(130,130,130))
     part((3.9,.04,5.8),(.18,.035,.24),(80,80,80)).rotation_y=38
     # Bathroom supplies and low-poly washer door.
-    for i in range(3): roundprop((10.42+i*.13,1.22,-2.65),(.09,.18+i*.035,.09),(130-i*18,)*3)
+    for i in range(3): roundprop((8.17+i*.13,1.22,-2.65),(.09,.18+i*.035,.09),(130-i*18,)*3)
     for i in range(10):
         a=i*math.tau/10; q=part((7.55+math.cos(a)*.23,.45+math.sin(a)*.23,-5.07),(.12,.055,.045),metal); q.rotation_z=math.degrees(a)+90
     part((10.75,1.48,-4.9),(.07,.08,.65),metal); part((10.65,1.19,-4.9),(.09,.54,.48),(92,92,92))
@@ -510,16 +524,16 @@ def handmade_details():
         return Prop(parent=world,model=cylinder_mesh() if custom else model,position=pos,scale=size,color=color.rgb32(*dim((gray,)*3)),rotation_y=rot,shader=world_shader,double_sided=custom)
     # Thirty individually placed details; no new route obstacles.
     specs=[
-      ((-8.8,.65,6.2),(.65,.16,.36),135,'sphere',0), # pillow
-      ((-8.8,.53,5.1),(1.1,.07,1.15),85,'cube',0), # blanket
+      ((-10.42,.65,4),(.65,.16,.36),135,'sphere',0), # pillow
+      ((-9.32,.53,4),(1.1,.07,1.15),85,'cube',0), # blanket
       ((-10,.69,6.22),(.13,.04,.18),95,'cube',12), # bedside book
       ((-10.03,.78,6.1),(.12,.025,.06),150,'cube',0), # clock buttons
       ((-7.5,.68,6),(.22,.04,.22),80,'cylinder',0), # lamp foot
       ((-7.3,.68,6.15),(.018,.018,.28),35,'cube',20), # lamp wire
-      ((-10.01,1.2,2.3),(.04,.22,.04),130,'cube',0), # wardrobe handle
-      ((-10.01,1.2,1.9),(.04,.22,.04),130,'cube',0), # second handle
-      ((-.9,1.58,7.35),(1.1,.07,.75),90,'cube',0), # TV shelf
-      ((-.9,1.3,7.67),(.025,.55,.025),35,'cube',0), # TV cable
+      ((-6.34,.6,2.02),(.04,.22,.04),130,'cube',0), # wardrobe handle
+      ((-6.72,.6,2.02),(.04,.22,.04),130,'cube',0), # second handle
+      ((-.9,1.58,.65),(1.1,.07,.75),90,'cube',0), # TV shelf
+      ((-.9,1.3,.33),(.025,.55,.025),35,'cube',0), # TV cable
       ((1.0,.74,6.9),(.35,.14,.36),130,'sphere',25), # throw cushion
       ((1.8,.73,6.9),(.30,.14,.32),105,'sphere',-15), # second cushion
       ((3.1,.76,4.6),(.12,.025,.18),115,'cube',20), # coaster
@@ -532,12 +546,12 @@ def handmade_details():
       ((8.0,.88,2.3),(.06,.06,.06),125,'sphere',0), # second knob
       ((8.35,1.03,3.3),(.22,.025,.20),45,'cube',0), # sink basin
       ((8.62,1.20,3.3),(.20,.04,.05),145,'cube',0), # faucet spout
-      ((10.45,.59,-5.35),(.42,.07,.49),155,'sphere',0), # toilet seat
-      ((10.45,.98,-5.68),(.12,.04,.07),140,'cube',0), # flush button
-      ((10.45,1.09,-2.65),(.35,.03,.32),65,'sphere',0), # basin inset
-      ((10.45,1.23,-2.83),(.05,.24,.05),150,'cylinder',0), # basin tap
-      ((10.45,1.75,-2.10),(.68,.84,.025),110,'cube',0), # mirror backing
-      ((10.45,1.75,-2.125),(.58,.74,.012),75,'cube',0), # mirror face
+      ((-.23,.59,-2.76),(.42,.07,.49),155,'sphere',0), # toilet seat
+      ((-.56,.98,-2.76),(.12,.04,.07),140,'cube',0), # flush button
+      ((8.25,1.09,-2.65),(.35,.03,.32),65,'sphere',0), # basin inset
+      ((8.25,1.23,-2.83),(.05,.24,.05),150,'cylinder',0), # basin tap
+      ((8.25,1.75,-2.10),(.68,.84,.025),110,'cube',0), # mirror backing
+      ((8.25,1.75,-2.125),(.58,.74,.012),75,'cube',0), # mirror face
       ((5.35,1.12,-7.65),(.06,.18,.05),140,'cube',0), # door latch
       ((5,.04,-7.0),(.65,.02,.35),72,'cube',0), # mat inset
     ]
@@ -577,14 +591,14 @@ def apartment():
     ceilings=[]
     def room(x0,x1,z0,z1):
         x=(x0+x1)/2; z=(z0+z1)/2
-        block((x,-.15,z),(x1-x0,.3,z1-z0),(174,169,165),'assets/surfaces/tile_512.jpg' if x0==7 else P+'floor_liminal.png')
+        block((x,-.15,z),(x1-x0,.3,z1-z0),(174,169,165),'assets/surfaces/tile_512.jpg' if x0 in (7,-1) else P+'floor_liminal.png')
         ceilings.append(block((x,2.60,z),(x1-x0+.22,.2,z1-z0+.22),(111,107,102)))
     def wx(x,z0,z1):
         block((x,1.30,(z0+z1)/2),(.2,2.6,z1-z0+.2),(151,157,161),P+'wall_liminal.png')
     def wz(z,x0,x1):
         block(((x0+x1)/2,1.30,z),(x1-x0+.2,2.6,.2),(151,157,161),P+'wall_liminal.png')
     room(-11,-5,1,7); room(-5,-2,3,5); room(-2,9,0,8)
-    room(3,7,-8,0); room(7,11,-6,-2)
+    room(3,7,-8,0); room(7,11,-6,-2); room(-1,3,-6,-2)
     # Continuous lintels above every intentional doorway.
     for x,z,w,axis in [(-5,4,2,0),(-2,4,2,0),(7,-4,2,0),(5,0,4,1)]:
         block((x,2.45,z),(w,.30,.2) if axis else (.2,.30,w),(151,157,161),P+'wall_liminal.png')
@@ -595,11 +609,13 @@ def apartment():
     wx(-2,0,3); wx(-2,5,8); wx(9,0,8); wz(8,-2,9)
     wz(0,-2,3); wz(0,7,9)
     # Hall and bathroom, connected through a two-unit opening.
-    wx(3,-8,0); wx(7,-8,-5); wx(7,-3,0); wz(-8,3,7)
+    wx(3,-8,-5); wx(3,-3,0); wx(-1,-6,-2); wz(-2,-1,3); wz(-6,-1,3)
+    block((3,2.45,-4),(.2,.30,2),(151,157,161),P+'wall_liminal.png')
+    wx(7,-8,-5); wx(7,-3,0); wz(-8,3,7)
     wx(11,-6,-2); wz(-6,7,11); wz(-2,7,11)
-    model(L+'bed_frame.obj',(-8.8,0,5.4),1,0,(160,160,160));  prop('kitchen_cabinets',(8.1,0,5.5),1,90)
+    model(L+'bed_frame.obj',(-9.62,0,4),1,-90,(160,160,160));  prop('kitchen_cabinets',(8.1,0,5.5),1,90)
     prop('door', DOOR_POS)
-    tub = model(B + 'bath.obj', BATH_POS, 1, 0, (125, 125, 125))
+    tub = model(B + 'bath.obj', BATH_POS, 1, 50.24, (125, 125, 125))
     water_obj = Prop(parent=tub, model=bath_water_mesh(), y=BATH_WATER_LOW,
                        double_sided=True,color=color.rgba32(54, 133, 156, 205),
                        shader=bath_water_shader, enabled=False)
@@ -610,7 +626,7 @@ def apartment():
     apply_tex(door_leaf,P+'wood_liminal.png')
     for side in (-1,1):
         Prop(parent=bedroom_door,model='cube',position=(side*.08,1.04,1.48),scale=(.12,.045,.15),color=color.rgb32(100,100,100),shader=world_shader)
-    seal=make_seal((6.2,0,2.3),(170,170,170)); teleport((-8.8,.05,3.8)); player.rotation_y=90; start_particles('dust')
+    seal=make_seal((6.2,0,2.3),(170,170,170)); teleport((-7.95,.05,3.92)); player.rotation_y=90; start_particles('dust')
     stations.decorate_home()
     apartment_details = ApartmentDetails(world)
     dress(globals())
@@ -635,14 +651,12 @@ def ice():
     global seal,freeze,night,ice_encounter,wind
     announce(''); night=False; scene.set_shader_input('mist_color',Vec4(.15,.19,.23,1)); scene.set_shader_input('mist_range',Vec2(9,42))
     if wind: stop_sound(wind)
-    letter_panel.enabled=False; clear(); freeze=0; block((0,-.3,9),(74,.6,40),(130,150,165),P+'ice_liminal.png'); block((0,-.45,35),(90,.3,12),(40,83,112),P+'water.png');
-    rng=random.Random(18)
-    for i in range(38):
-        z=rng.uniform(-10,28); x=rng.choice([-1,1])*rng.uniform(10,34); ice_rock((x,0,z),(rng.uniform(1,4),rng.uniform(1,5),rng.uniform(1,4)),i)
-    scene.fog_color=color.rgb32(38,48,58); scene.fog_density=(12,65); window.color=color.rgb32(38,48,58)
-    for i in range(65):
-        x=rng.uniform(-6.5,6.5); z=rng.uniform(-9,27)
-        e=Prop(parent=world,model='cube',position=(x,.008,z),scale=(.018,.012,rng.uniform(.25,1.5)),rotation_y=rng.randrange(360),color=color.rgb32(75,94,108),shader=world_shader)
+    global polar_ocean
+    letter_panel.enabled=False; clear(); freeze=0
+    from polar_ocean import Ocean
+    teleport((0,1,-8))
+    polar_ocean=Ocean(globals(),world)
+    scene.fog_color=color.rgb32(150,181,202); scene.fog_density=(12,65)
     lighting.ice(world)
     ice_encounter = IceEncounter(world)
     for i in range(3):
@@ -653,6 +667,9 @@ def ice():
     wind = sound('wind', True)
     sound('floe',True)
     seal=make_seal((0,0,-6),(190,190,190)); teleport((0,1,-8)); pick(); start_particles('snow'); setphase('ice_drop')
+    global storm
+    from storm import Storm
+    storm=Storm(globals())
 
 def street():
     global night, wind
@@ -711,6 +728,11 @@ def apply_audio_mix():
             stop_sound(a)
         elif a:
             gain=a.mix_gain
+            if storm and a.loop:
+                if storm.t is not None and storm.t>1.48:gain*=.16
+                elif a is wind:
+                    gain*=1.41+.42*math.sin(polar_ocean.time*.74)
+                    a.balance=.36*math.sin(polar_ocean.time*.46)
             if a is noise and night and seal and not carrying:
                 delta=seal.world_position-player.world_position
                 gain*=max(.10,min(1.,3.5/(1+delta.length())))
@@ -718,6 +740,7 @@ def apply_audio_mix():
             a.volume=0 if muted or pause_panel.enabled or options.enabled or stations.panel.enabled else settings['volume']*gain
 
 def input(key):
+    if storm and storm.t is not None:return
     global dark,portal,water,alarm,noise,muted,anomaly,bath_sound,bedroom_door_open,mute_notice_until
     if stations.panel.enabled:
         if key == 'escape':
@@ -734,12 +757,27 @@ def input(key):
         if key=="escape" and pause_panel.enabled: toggle_pause()
         return
     if letter_panel.enabled:
-        if key in ('e', 't', 'escape'):
+        if key in ('e', 't', 'j', 'escape'):
             letter_panel.enabled = False
             player.cursor.enabled = True
             story_update(0)
         return
-    if key == 't' and can_read_letter():
+    if key=='j' and phase=='landing' and morning.memory.pages:
+        pages=morning.memory.pages
+        letter_text.text='\n\n'.join(msg for i,msg in [
+            (1,morning.tr('02    /    Сначала ноль, потом один.','02    /    Zero first, then one.')),
+            (2,morning.tr('07    /    Последняя цифра — девять.','07    /    The last digit is nine.'))] if i in pages)
+        letter_panel.enabled=True
+        player.cursor.enabled=False
+        return
+    if key=='j' and not morning.active and not aftermath and player.enabled and 'letter' in visited:
+        letter_text.text=SECOND_LETTER if 'second_letter' in visited else FIRST_LETTER
+        letter_panel.enabled=True
+        player.cursor.enabled=False
+        return
+    if key in ('e','t') and can_read_letter():
+        letter.enabled=False
+        sound('rustle')
         letter_text.text = SECOND_LETTER if 'return' in visited else FIRST_LETTER
         letter_panel.enabled = True
         player.cursor.enabled = False
@@ -767,6 +805,8 @@ def input(key):
         if phase=='end': return_to_menu()
         else: toggle_pause()
         return
+    if key=='space' and storm:
+        player.jump();return
     if key != 'e':
         return
     action = nearby_action()
@@ -794,12 +834,14 @@ def input(key):
     elif phase=='pet':sound('rustle'); setphase('repick')
     elif phase=='repick':pick(); setphase('door')
     elif phase == 'door':
-        portal = prop('water_vortex', PORTAL_POS)
+        from ember import whirlpool
+        portal=whirlpool(globals())
         sound('water')
-        announce('The chain rattles. Water spills through the gap.')
+        announce('The chain rattles. Water churns in the bathtub.')
         setphase('quest_chain')
     elif phase=='portal':dark=1; ice()
-    elif phase=='ice_drop':drop((0,0,-5)); setphase('follow')
+    elif phase=='ice_drop':
+        drop((4.55,-.72,-5));sound('water');setphase('follow')
     elif phase=='circle':
         setphase('quest_circle')
     elif phase=='broken':clock.text=''; street()
@@ -808,7 +850,7 @@ def input(key):
 
 
 OBJECTIVES = {
-    'letter': 'Find the letter under the television.',
+    'letter': 'Find the letter by the cups.',
     'window': 'Look for the kitchen window.',
     'find': 'Follow the sound in the kitchen.',
     'bath': 'Carry the seal to the bathroom.',
@@ -817,7 +859,7 @@ OBJECTIVES = {
     'pet': 'Go back to the seal.',
     'repick': 'Take the seal with you.',
     'door': 'Go to the front door.',
-    'portal': 'Approach the vortex.',
+    'portal': 'Return to the vortex in the bath.',
     'follow': 'Stay close to the seal.',
     'circle': 'Approach the circle in the ice.',
     'echo': 'Follow the sound back to the kitchen.',
@@ -836,7 +878,7 @@ ACTIONS = {
     'repick': ('Pick up the seal', BATH_POS, 1.7),
     'door': ('Try the front door', DOOR_POS, 2),
     'portal': ('Enter the vortex', PORTAL_POS, 1.7),
-    'circle': ('Jump into the circle', (0, 0, 30), 4),
+    'circle': ('Call the circle', (0, 0, 29.4), 1.85),
     'echo': ('Investigate the sound', (6.2, 0, 2.3), 2),
     'broken': ('Go outside', DOOR_POS, 1.7),
     'street_wait': ('Listen by the bush', (4, 0, 7), 3),
@@ -855,7 +897,7 @@ def reachable(position, radius):
     if delta.length() < .05:
         return True
     hit = raycast(start, delta.normalized(), distance=delta.length(),
-                  traverse_target=world, ignore=[player,tv_set] if night and abs(position[0]+.9)<.01 and position[2]>6.8 else [player])
+                  traverse_target=world, ignore=[player,tv_set] if night and abs(position[0]+.9)<.01 and position[2]<1.6 else [player])
     return not hit.hit
 
 
@@ -876,7 +918,7 @@ def nearby_action():
     if phase == 'wake':
         return 'E', 'Silence the alarm'
     if phase == 'ice_drop':
-        return 'E', 'Put the seal on the ice'
+        return 'E', 'Release the seal into the sea'
     if phase == 'find' and reachable(seal.position, 2.5):
         return 'E', 'Pick up the seal'
     interaction = ACTIONS.get(phase)
@@ -887,7 +929,7 @@ def nearby_action():
         if reachable(position, radius):
             return 'E', label
     if can_read_letter():
-        return 'T', 'Read the letter'
+        return 'E', 'Read the letter'
     return None
 
 
@@ -939,16 +981,19 @@ def update():
     if phase=='end' or pause_panel.enabled or options.enabled or letter_panel.enabled or stations.panel.enabled:return
     elapsed+=dt
     lighting.update(dt)
+    if airborne and airborne.enabled!=settings['effects']:airborne.enabled=settings['effects']
+    if storm and storm.tick(dt):return
     if morning.active:
         morning.update(dt)
         return
     if aftermath and phase in ('fire_exit', 'fall_grass', 'seal_stars'):
         if int(elapsed*6)!=int((elapsed-dt)*6): apply_audio_mix()
         aftermath.update(dt)
+        if morning.active:return
         if phase=='seal_stars' and aftermath.age>19:
             morning.begin()
             return
-        assign_text(chapter, 'IV   /   THE LAST NIGHT     8:88' if phase=='fire_exit' else 'IV   /   THE LAST NIGHT')
+        assign_text(chapter, ('V   /   8:88   •   II' if aftermath.repeat else 'IV   /   THE LAST NIGHT     8:88') if phase=='fire_exit' else 'IV   /   THE LAST NIGHT')
         assign_text(hint, ('E - Close your eyes' if phase == 'seal_stars' and aftermath.age >= 10
                           else 'The apartment is burning. Get to the front door.' if phase == 'fire_exit' else ''))
         if phase=='fire_exit':
@@ -1011,6 +1056,9 @@ def update():
     hud.y=.398
     chapter.x=-camera.aspect_ratio/2+.045
     assign_text(chapter, chapter_for(phase))
+    if phase=='follow':
+        from leads import guide
+        hint_value=guide(player.x,player.z,settings['language']=='ru') or hint_value
     assign_text(hint, hint_value if settings['hints'] else '')
     grain.enabled=settings['effects']; vignette.enabled=settings['effects']
     soft_haze.enabled=settings['effects'] and settings['blur']
@@ -1041,7 +1089,7 @@ def update():
         hud_value = f'Cold water: {BATH_FULL}%'
     if phase == 'pet':
         seal.look_at_2d(player.world_position, 'y')
-    if phase=='portal' and portal:portal.rotation_z+=dt*35
+    if phase=='portal' and portal:portal.rotation_y+=dt*116
     if phase in ('ice_drop','follow','circle','quest_route','quest_circle'):
         freeze += dt / 240
         hud_value = f'Freezing: {min(100, int(freeze*100))}%'
@@ -1051,6 +1099,7 @@ def update():
             announce('The cold sent you back. Stay close to the seal.')
             return
     assign_text(hud, hud_value)
+    if cold and polar_ocean: polar_ocean.tick(dt)
     if cold and (abs(player.x)>35 or player.z<-11 or player.z>39): teleport((0,.1,max(-8,min(27,player.z))))
     if phase == 'follow' and seal.z >= 14 and 'route' not in stations.completed:
         setphase('quest_route')
@@ -1062,17 +1111,26 @@ def update():
         if cracked:
             sound('ice_crack')
             announce('The ice cracks. Follow the seal around it.', 3)
-        if seal.z>=28 and player.z>23:
-            seal.z=32; seal.y=-.1
+        if seal.z>=34.15 and player.z>26.7:
+            seal.z=34.2
             for i in range(6):
-                a=i*math.tau/6; family.append(make_seal((math.sin(a)*2.5,-.1,32+math.cos(a)*2.5),(180,180,180))); family[-1].rotation_y=math.degrees(a)
+                a=i*math.tau/6; family.append(make_seal((math.sin(a)*2.63,-.75,34.2+math.cos(a)*2.63),(180,180,180))); family[-1].rotation_y=math.degrees(a)
             setphase('circle')
+    if cold and not carrying:
+        from leads import swim
+        t=polar_ocean.time
+        if family:swim(seal,.32*math.sin(t*.65),34.2+.26*math.cos(t*.65),t,180)
+        else:swim(seal,seal.x,seal.z,t)
+    if cold:polar_ocean.wake(seal if not carrying else None, bool(family))
     for i,animal in enumerate(family):
-        animal.visual.y=.035*math.sin(elapsed*1.8+i)
-        animal.visual.rotation_x=3*math.sin(elapsed*2+i)
+        a=i*math.tau/6+.22*math.sin(t*.42)
+        radius=2.48+.21*math.sin(t*.91+i)
+        swim(animal,math.sin(a)*radius,34.2+math.cos(a)*radius,t,math.degrees(a)+180)
+        animal.visual.y=.007*math.sin(elapsed*1.8+i)
+        animal.visual.rotation_x=1.2*math.sin(elapsed*2+i)
         for fin,side in getattr(animal,'fins',[]):
             fin.rotation_y=side*(65+9*math.sin(elapsed*3+i))
-    if player.y<-3: teleport((0,.1,-8) if cold else (0,.1,-6) if not night else (-8.8,.1,3.8))
+    if player.y<-3: teleport((0,.1,-8) if cold else (0,.1,-6) if not night else (-7.95,.1,3.92))
     if night and player.y>.55: player.y=.04; player.air_time=0
     if night and not inside_home(player.x,player.z): player.position=last_safe
     elif night: remember_safe()
@@ -1115,7 +1173,7 @@ def horror_home():
     obj('hand',(2.2,2.35,7.85),(.025,.22,.025),110)
     obj('reflection',(0,2,7.81),(.025,.8,.01),20)
     # 21-25: bath drip, door chain, crooked tile, floor scuffs, breathing haze.
-    obj('drip',(8.65,1.05,-3.8),(.025,.045,.025),125)
+    obj('drip',(9.94,1.05,-3.11),(.025,.045,.025),125)
     obj('chain',(5.35,1.6,-7.65),(.025,.27,.025),100)
     obj('tile',(8.87,1.4,3.3),(.04,.15,.15),105).rotation_x=12
     for i in range(22):obj(None,(rng.uniform(-1.7,8.7),.009,rng.uniform(.3,7.6)),(.025,.008,rng.uniform(.05,.24)),35,rng.randrange(360))
@@ -1125,10 +1183,10 @@ def horror_home():
         ('vent',(-9,2.25,6.82),(.65,.28,.04),65),('radio',(3.15,.85,4.6),(.35,.18,.16),65),
         ('antenna',(3.25,1.12,4.6),(.015,.36,.015),110),('book',(3.1,.78,4.85),(.23,.045,.31),75),
         ('key',(3.4,.77,4.85),(.09,.018,.025),140),('bottle',(8.2,.15,-3.4),(.09,.28,.09),100),
-        ('soap',(10.45,1.16,-2.43),(.14,.045,.09),145),('towel',(8.7,1.4,-2.25),(.49,.65,.06),85),
-        ('mat',(5.1,.014,-6.8),(.8,.025,.45),55),('pipe',(8.7,1.25,-2.155),(.08,2.5,.08),85),
+        ('soap',(8.25,1.16,-2.43),(.14,.045,.09),145),('towel',(9.56,1.4,-2.25),(.49,.65,.06),85),
+        ('mat',(5.1,.014,-6.8),(.8,.025,.45),55),('pipe',(9.56,1.25,-2.155),(.08,2.5,.08),85),
         ('socket',(-9, .35,6.83),(.16,.16,.03),100),('switch',(-5.15,1.4,5.2),(.035,.16,.10),105),
-        ('frame',(1.2,1.7,7.83),(.45,.62,.04),60),('hook',(8.7,1.76,-2.22),(.53,.054,.14),115),
+        ('frame',(1.2,1.7,7.83),(.45,.62,.04),60),('hook',(9.56,1.76,-2.22),(.53,.054,.14),115),
         ('curtain',(-7.65,2,6.75),(.38,1.25,.08),45),('pendant',(3.1,2.35,4.8),(.18,.15,.18),75)]:
         obj(name,pos,size,shade)
     for i in range(5): obj(None,(-9,2.15+i*.045,6.79),(.55,.018,.02),28)
@@ -1157,13 +1215,13 @@ def update_horror(dt):
 
 
 # Chapter controller and interface. All timed events are driven by game time.
-last_safe=Vec3(-8.8,.1,3.8)
+last_safe=Vec3(-7.95,.1,3.92)
 notice_time=0
 notice_text=''
 visited=set()
 def inside_home(x,z):
     x,z=x/HOME_SCALE,z/HOME_SCALE
-    return any(a-.08<=x<=b+.08 and c-.08<=z<=d+.08 for a,b,c,d in [(-11,-5,1,7),(-5,-2,3,5),(-2,9,0,8),(3,7,-8,0),(7,11,-6,-2)])
+    return any(a-.08<=x<=b+.08 and c-.08<=z<=d+.08 for a,b,c,d in [(-11,-5,1,7),(-5,-2,3,5),(-2,9,0,8),(3,7,-8,0),(7,11,-6,-2),(-1,3,-6,-2)])
 def remember_safe():
     global last_safe
     last_safe=Vec3(player.position)
@@ -1178,7 +1236,8 @@ def notice_time_update(dt):
 
 
 def begin_aftermath():
-    global aftermath
+    global aftermath,storm
+    if storm:destroy(storm.icon);storm=None;player.camera_pivot.y=1.78
     aftermath=Aftermath(globals())
 
 
@@ -1198,7 +1257,7 @@ def story_input():
     if p=='wake':
         clock.text = ''
         if alarm: stop_sound(alarm)
-        setphase('letter'); announce('The alarm stopped. A letter waits under the television.'); return True
+        setphase('letter'); announce('The alarm stopped. A letter waits by the cups.'); return True
     if p == 'window':
         dark = .65
         noise = sound('rustle', True)
@@ -1222,7 +1281,7 @@ def story_update(dt):
     global notice_time,dark
     notice_time=max(0,notice_time-dt)
     if phase=='letter' and 'letter' in visited and not letter_panel.enabled:
-        setphase('quest_radio'); announce('The television repeats three broken transmissions.')
+        setphase('quest_radio'); announce('The television repeats three broken transmissions.    [J]')
     if phase=='broken' and 'return' not in visited:
         visited.add('return'); setphase('echo'); announce('The clock reads 8:88. You hear the same sound again.')
     if phase == 'return_letter' and 'second_letter' in visited and not letter_panel.enabled:
@@ -1250,11 +1309,20 @@ stats_start=wall_clock.perf_counter()
 frame_count=0
 active_cap=0
 last_layout=None
+from floe_ui import Floe
+floe_ui=Floe(globals())
+for plate in plates:
+    apply_tex(plate,'assets/glacier.png')
+    plate.color=color.white
+hint.scale=.98
+hint.y=-.405
+subtitle.y=-.245
 
 def present():
     global stats_start,frame_count,active_cap,last_layout
     now=wall_clock.perf_counter()
     paused=menu.enabled or pause_panel.enabled or options.enabled or phase=='end' or stations.panel.enabled or letter_panel.enabled
+    floe_ui.tick(paused)
     limit=60 if paused else settings['fps']
     if limit!=active_cap:
         ClockObject.getGlobalClock().setFrameRate(limit)
@@ -1274,8 +1342,9 @@ def present():
         chapter.x=hud.x=-aspect/2+.045
         fire=phase=='fire_exit'
         for text in (chapter,hud,hint,subtitle):text.enabled=not paused
-        plates[0].position=(-aspect/2+.242,.413 if source_text(hud) or fire else .44,-.126)
-        plates[0].scale=(.445,.133 if fire else .109 if source_text(hud) else .062)
+        width=max(.32,chapter.width+.093,hud.width+.093)
+        plates[0].position=(-aspect/2+.022+width*.5,.413 if source_text(hud) or fire else .44,-.126)
+        plates[0].scale=(width,.133 if fire else .109 if source_text(hud) else .062)
         plates[0].enabled=not paused and bool(source_text(chapter) or source_text(hud))
         for panel,widget in zip(plates[1:],(hint,subtitle)):
             panel.enabled=not paused and bool(source_text(widget))
@@ -1298,7 +1367,7 @@ def start_game():
     wind=sound("wind",True)
     desktop.polar.root.enabled=False
     world.show();menu.enabled=False; player.enabled=True; mouse.locked=True
-    camera.parent=player.camera_pivot;camera.position=(0,0,0);camera.rotation=(0,0,0);camera.fov=90
+    camera.parent=player.camera_pivot;camera.position=(0,0,0);camera.rotation=(0,0,0);camera.fov=settings['fov']
     player.cursor.enabled=True; alarm=sound('alarm',True); dark=.8
     present()
 
@@ -1322,7 +1391,7 @@ def return_to_menu():
     global alarm, noise, bath_sound, freeze, dark, aftermath
     morning.cleanup()
     credits.scale=2
-    camera.fov=90
+    camera.fov=settings['fov']
     clock.text=''
     aftermath = None
     camera.parent=player.camera_pivot
@@ -1383,6 +1452,9 @@ def refresh_options():
         elif key=='ssr':
             label='SSR НА ЛЬДУ' if settings['language']=='ru' else 'ICE SSR'
             value=('Вкл.' if value else 'Выкл.') if settings['language']=='ru' else ('On' if value else 'Off')
+        elif key=='fov':
+            label='УГОЛ ОБЗОРА' if settings['language']=='ru' else 'FOV'
+            value=str(value)+'°'
         elif key=='brightness':value=f'{value}%'
         elif key == 'volume':
             value = str(round(value * 100)) + '%'
@@ -1403,6 +1475,9 @@ def change_option(key):
     elif key == 'volume':
         percent = round(settings[key] * 100)
         settings[key] = 0.0 if percent >= 100 else ((percent // 10) + 1) / 10
+    elif key=='fov':
+        settings[key]=60 if settings[key]>=110 else settings[key]+5
+        if camera.parent==player.camera_pivot:camera.fov=settings[key]
     elif key=='fps':settings[key]={60:120,120:144,144:165,165:60}[settings[key]]
     elif key=='brightness':settings[key]=85 if settings[key]==135 else settings[key]+10
     elif key=='quality':
@@ -1452,8 +1527,8 @@ def close_options():
     else:
         pause_panel.enabled=True
     apply_audio_mix()
-for i,key in enumerate(('language','seal','volume','sensitivity','effects','hints','fullscreen','blur','quality','textures','fps','stats','brightness','footsteps','relief','ssr')):
-    option_buttons[key]=Button(parent=options,scale=(.545,.059),x=(-.287 if i%2==0 else .287),y=.28-(i//2)*.071,on_click=Func(change_option,key),color=color.rgb32(22,53,68))
+for i,key in enumerate(('language','seal','volume','sensitivity','effects','hints','fullscreen','blur','quality','textures','fps','stats','brightness','footsteps','relief','ssr','fov')):
+    option_buttons[key]=Button(parent=options,scale=(.545,.059),x=(-.287 if i%2==0 else .287),y=.293-(i//2)*.066,on_click=Func(change_option,key),color=color.rgb32(22,53,68))
 Text(parent=options,text='Seal selection applies on next scene (or Begin).',origin=(0,0),y=-.282,scale=.8)
 settings_status = Text(parent=options, origin=(0, 0), y=-.315, scale=.8, color=color.rgb32(235, 171, 130))
 Button(parent=options,text='BACK',scale=(.25,.06),y=-.37,on_click=close_options)
@@ -1473,6 +1548,14 @@ apartment(); clock.text=''; player.enabled=False; mouse.locked=False; player.cur
 desktop=DesktopMenu(globals())
 desktop.show()
 if SMOKE:
+    if '--storm-test' in sys.argv:
+        from storm_test import check
+        check(globals())
+        sys.exit(0)
+    if '--polar-test' in sys.argv:
+        from polar_check import check
+        check(globals())
+        sys.exit(0)
     if '--nexus-test' in sys.argv:
         import json
         assert settings_path.is_file()

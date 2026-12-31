@@ -14,7 +14,7 @@ DEFAULTS = {
     'fullscreen': False,
     'ssr':False,
     'blur': True,
-    'fps': 60,
+    'fps': 60, 'fov':90,
     'footsteps':'auto',
     'relief':'high', 'quality':'auto', 'textures':512, 'brightness':105, 'stats':False,
 }
@@ -38,6 +38,7 @@ def load_settings(path):
         settings['seal'] = saved['seal']
     for key, allowed in [('relief',('off','medium','high')),('footsteps',('auto','on','off')),('quality', ('auto','low','medium','high')), ('textures',(256,512,1024)), ('brightness',(85,95,105,115,125,135))]:
         if saved.get(key) in allowed: settings[key]=saved[key]
+    if type(saved.get('fov')) is int and saved['fov'] in range(60,111,5): settings['fov']=saved['fov']
     if type(saved.get('fps')) is int and saved['fps'] in (60, 120, 144, 165):
         settings['fps'] = saved['fps']
     for key, maximum, minimum in (('volume', 1, 0), ('sensitivity', 100, 1)):

@@ -123,7 +123,11 @@ def animate(route,t,dt):
         a=t-route.post_time
         route.flap.rotation_x=-99*(1-exp(-4*a)*cos(9*a))
         if a>.28:
-            u=a-.28;route.note.enabled=True
+            u=a-.28;route.note.enabled=u<1.25
+            if u>=1.25:return
             route.note.position=(2.57+.11*sin(min(1,u)*4),max(.021,1.48+.29*u-2.45*u*u),1.44-min(1,u)*.79)
+            if u>.58:
+                v=min(1.,(u-.58)/.66)
+                route.note.position=route.note.position*(1-v)+route.g['player'].position*v+Vec3(0,1.25*v,0)
             route.note.rotation=(sin(10*u)*33*max(0,1-u),34*min(u,1),cos(u*11)*15*max(0,1-u))
 

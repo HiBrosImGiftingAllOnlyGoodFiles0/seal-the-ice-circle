@@ -117,11 +117,11 @@ class Bathroom:
         def box(pos,size,tint):
             o=p(parent=g['world'],position=pos,scale=size,model='cube',color=color.rgb32(*tint),shader=g['world_shader'])
             g['surface'](o,'steel')
-        box((10.17,1.703,-2.146),(1.28,1.04,.065),(128,144,146))
-        mirror=p(parent=g['world'],model='quad',position=(10.17,1.703,-2.19),
+        box((8.25,1.703,-2.146),(1.28,1.04,.065),(128,144,146))
+        mirror=p(parent=g['world'],model='quad',position=(8.25,1.703,-2.19),
                  scale=(1.17,.953),double_sided=True,shader=glass)
-        box((10.17,1.166,-2.238),(1.31,.044,.239),(196,202,202))
-        p(parent=g['world'],model='cube',position=(10.17,2.278,-2.21),scale=(1.08,.046,.071),
+        box((8.25,1.166,-2.238),(1.31,.044,.239),(196,202,202))
+        p(parent=g['world'],model='cube',position=(8.25,2.278,-2.21),scale=(1.08,.046,.071),
           unlit=True,color=color.rgb32(222,250,255))
         tile=p(parent=g['world'],model='quad',position=(9,.004,-4),rotation_x=90,
                scale=(3.77,3.77),double_sided=True,shader=floor_gloss)

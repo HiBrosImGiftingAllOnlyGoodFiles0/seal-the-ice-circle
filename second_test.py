@@ -41,10 +41,16 @@ def run_second(g,from_story=False):
         if i==1:snap('battery')
         wait(3.8)
         if i==1:
-            expect('drawer');snap('ash')
+            expect('fire_exit')
+            assert g['aftermath'].repeat and not g['ruined'] and g['player'].enabled
+            at((-5.75,0,4));inp('e');assert g['bedroom_door_open']
+            at((4.9,0,-1.3));wait(1.1);snap('repeat-fire')
+            at((5,0,-6.6));wait(2.3)
+            expect('drawer');assert g['ruined'] and not g['aftermath']
+            snap('ash')
             inp('e');expect('screen')
             inp('e');expect('screen')
-            at((-.85,0,5.86));inp('e');expect('shelf')
+            at((-.85,0,2.35));inp('e');expect('shelf')
             at((4.09,0,5.14));g['player'].rotation_y=0;g['player'].camera_pivot.rotation_x=-6
             snap('shelf');inp('e');expect('ruby')
             wait(3.5);snap('ruby');wait(5.5)

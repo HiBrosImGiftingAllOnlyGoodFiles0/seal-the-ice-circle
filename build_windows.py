@@ -3,7 +3,7 @@ from pathlib import Path
 import json,subprocess,sys,zipfile,shutil,tempfile
 
 base=Path(__file__).resolve().parent
-tools=base.parent/'.seal-tools'/'win90b2'
+tools=base.parent/'.seal-tools'/'win90emberrc'
 def files():
     for directory in ('assets','resources'):
         for p in (base/directory).rglob('*'):
@@ -15,9 +15,9 @@ from windows_icon import create_icon, check_exe
 
 def release():
     create_icon(base/'launcher')
-    with zipfile.ZipFile(base.parent/'Seal_0.9.0_Beta2_Python.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+    with zipfile.ZipFile(base.parent/'STIC_Ember_Python.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         for p in [*files(),*(base/"launcher").glob("*"),*base.glob('*.py'),base/'README.md',base/'.gitignore',*(base/'docs').glob('*.png'),base/'NIGHT_SHIFT.bat',base/'LOST_MEMORIES.bat',base/'START_GAME.bat',base/'FIRE_SCENE.bat',base/'SECOND_NIGHT.bat',base/'requirements.txt',base/'INSTALL.txt']:
-            z.write(p,Path('Seal 0.9.0 Beta 2')/p.relative_to(base))
+            z.write(p,Path('Seal 0.9.0 Beta 2 Ember')/p.relative_to(base))
         assert not any(n.endswith(('.html','tv.obj','freezer.obj','fridge.obj')) and 'archive019' not in n for n in z.namelist())
 
 def windows():
@@ -47,7 +47,7 @@ def windows():
     manifest.write_text(json.dumps(data,ensure_ascii=False,indent=2),'utf8')
     shutil.copyfile(base/'INSTALL.txt',tools/'portable'/'Seal'/'INSTALL.txt')
     shutil.copyfile(base/'SECOND_NIGHT.bat',tools/'portable'/'Seal'/'SECOND_NIGHT.bat')
-    with zipfile.ZipFile(base.parent/'Seal_0.9.0_Beta2_Windows.zip','w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+    with zipfile.ZipFile(base.parent/'STIC_Ember_Windows.zip','w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
         for p in (tools/'portable'/'Seal').rglob('*'):
             if p.is_file() and p.name not in ('settings.json','second_morning.sav') and 'Panda3D-1.10' not in p.parts:
                 z.write(p,p.relative_to(tools/'portable'))

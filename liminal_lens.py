@@ -93,7 +93,7 @@ void main(){
         vec3 pos=vec3(p*2.*lens,1.)*distanceAt(uv);
         vec3 normal=normalize(cross(dFdx(pos),dFdy(pos)));
         vec3 dir=reflect(normalize(pos),normal);
-        if(pos.z<32. && pos.z>.22 && abs(normal.y)>.55 && dir.z>0.){
+        if(pos.z<19. && pos.z>.22 && abs(normal.y)>.55 && dir.z>0.){
             float prev=-1.;
             for(int i=1;i<=36;++i){
                 float f=float(i);
@@ -101,10 +101,10 @@ void main(){
                 vec2 sampleUV=.5+q.xy/(2.*lens*q.z);
                 if(any(lessThan(sampleUV,vec2(0.)))||any(greaterThan(sampleUV,vec2(1.))))break;
                 float dz=q.z-distanceAt(sampleUV);
-                if(prev<0. && dz>=0. && dz<.09+.023*f){
+                if(prev<-.008 && dz>=0. && dz<.065+.008*f && i>1){
                     vec2 edge=min(sampleUV,1.-sampleUV);
                     float fresnel=pow(1.-abs(dot(normal,normalize(pos))),3.);
-                    rgb=mix(rgb,texture(tex,sampleUV).rgb,(.16+.48*fresnel)*smoothstep(0.,.075,min(edge.x,edge.y)));
+                    rgb=mix(rgb,texture(tex,sampleUV).rgb,(.215+.38*fresnel)*(1.-smoothstep(8.,19.,pos.z))*(1.-smoothstep(15.,36.,f))*smoothstep(0.,.075,min(edge.x,edge.y)));
                     break;
                 }
                 prev=dz;

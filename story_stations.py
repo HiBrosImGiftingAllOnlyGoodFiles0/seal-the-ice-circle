@@ -3,9 +3,9 @@
 from ursina import Entity, Text, Button, Func, camera, color, destroy, mouse, time
 
 STATIONS = {
-    'radio': ('A VOICE BETWEEN CHANNELS', (-.9, 0, 7.2), 'window', 'Tune the television receiver.'),
-    'valves': ('THREE PIPES', (9, 0, -3.8), 'fill', 'Balance the bath valves.'),
-    'mirror': ('THE MIRROR REMEMBERS', (10.45, 0, -2.65), 'pet', 'Repeat the reflection.'),
+    'radio': ('A VOICE BETWEEN CHANNELS', (-.9, 0, 1.19), 'window', 'Tune the television receiver.'),
+    'valves': ('THREE PIPES', (9.97, 0, -4.05), 'fill', 'Balance the bath valves.'),
+    'mirror': ('THE MIRROR REMEMBERS', (8.25, 0, -2.65), 'pet', 'Repeat the reflection.'),
     'chain': ('THE FOUR RINGS', (5, 0, -7.8), 'portal', 'Release the front door chain.'),
     'route': ('UNDER THE ICE', (0, 0, 15), 'follow', 'Read the ice markers beside the seal.'),
     'circle': ('SIX WITNESSES', (0, 0, 30), None, 'Arrange the witnesses at the circle.'),
@@ -50,7 +50,7 @@ class StoryStations(Entity):
         self.home_props = {}
         valves = []
         for i in range(3):
-            valve = Entity(parent=world, position=(8.35+i*.42, .84, -5.40))
+            valve = Entity(parent=world, position=(9.56+i*.42, .84, -5.56))
             Entity(parent=valve, model='cube', scale=(.065, .38, .065),
                    color=color.rgb32(72, 89, 92), rotation_z=90)
             Entity(parent=valve, model='cube', scale=(.065, .38, .065),

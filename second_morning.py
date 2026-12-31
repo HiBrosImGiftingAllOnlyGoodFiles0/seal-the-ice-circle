@@ -7,7 +7,8 @@ from math import atan, tan, radians, degrees
 WINDOW=(7,0,7.5)
 LEDGE=(4.14,0,7.05)
 DRAWER=(-10.,0,5.6)
-TV=(-.9,0,6.86)
+LETTER=(-.9,0,7.0)
+TV=(-.9,0,1.22)
 LOST={'rewind','archive','threshold','landing','ride'}
 WALK={'darkroom','archive','landing','dispatch','again','read','glass','carry_boat','drawer','screen','shelf'}
 
@@ -57,7 +58,7 @@ class SecondMorning:
             camera.parent=scene
         else:
             camera.parent=g['player'].camera_pivot
-            camera.position=(0,0,0);camera.rotation=(0,0,0);camera.fov=90
+            camera.position=(0,0,0);camera.rotation=(0,0,0);camera.fov=self.g['settings']['fov']
         self.lid(0)
 
     def text(self,goal='',hint='',message='',chapter=None):
@@ -115,7 +116,25 @@ class SecondMorning:
         self.mode('place')
         self.g['sound']('rustle' if plugged else 'latch')
 
-    def wake(self):
+    def wake(self, escaped=False):
+        if self.plugged and not escaped:
+            # Keep the choice, yield input and the camera to the real escape.
+            g=self.g
+            self.bed=None
+            self.active=False
+            self.lid(0.)
+            self.grade((1.,.84,.74))
+            g['ruined']=False
+            g['begin_aftermath']()
+            g['aftermath'].repeat=True
+            g['player'].enabled=g['player'].cursor.enabled=mouse.locked=True
+            camera.parent=g['player'].camera_pivot
+            camera.position=camera.rotation=(0,0,0)
+            camera.fov=g['settings']['fov']
+            g['player'].camera_pivot.rotation_x=6
+            g['announce'](self.tr('Снова 8:88. Выберись из квартиры ещё раз.','8:88 again. Escape the apartment once more.'),6)
+            return
+        self.active=True
         g=self.g
         self.bed=None
         g['ruined']=self.plugged
@@ -159,12 +178,12 @@ class SecondMorning:
             self.text('02:17    /    10 %',L('[E]   Выключить будильник','[E]   Stop the alarm'),
                       L('Нет ни дыма, ни огня. Это утро уже было.','No smoke. No fire. I know this morning.') if t<6 else '')
         elif phase=='read':
-            self.text(L('Знакомый почерк','Familiar handwriting'),L('[T] Письмо      [F] Настроить старый канал','[T] Letter      [F] Tune the old channel') if self.near(TV)
-                      else L('Найди письмо под телевизором.','Find the letter under the TV.'))
+            self.text(L('Знакомый почерк','Familiar handwriting'),L('[E] Взять письмо','[E] Take the letter') if self.near(LETTER) else L('[F] Настроить старый канал','[F] Tune the old channel') if self.near(TV)
+                      else L('Письмо у чашек. Или проверь телевизор.','Find the letter by the cups or check the TV.'))
         elif phase=='glass':
             self.text(L('Окно на кухне','Kitchen window'),
                 L('[E]   Посмотреть в окно       [F]   Сложить лодочку','[E]   Look outside       [F]   Fold a boat') if self.near(WINDOW)
-                else L('Подойди к окну справа от телевизора.','Go to the window to the right of the TV.'),
+                else L('Подойди к окну у кухни.','Go to the window by the kitchen.'),
                 L('На обороте: «Если за окном бумага, сложи из письма лодку».','On the back: “If the sky is paper, fold this letter into a boat.”') if t<10 else '')
         elif phase=='carry_boat':
             self.text(L('Бумажная лодка','Paper boat'),L('[E]   Открыть дверь','[E]   Open the door') if self.near(g['DOOR_POS'])
@@ -175,7 +194,7 @@ class SecondMorning:
                        L('Выдвинуть ящик','Pull out the drawer'),L('Всё выгорело. Что уцелело?','What survived the fire?')),
              'screen':(TV,1,L('Проверь тумбу под телевизором.','Check the TV stand.'),
                        L('Смахнуть пепел','Brush the ash away'),L('Обугленный снимок. На нём телевизор.','A scorched photo of the television.')),
-             'shelf':(LEDGE,2,L('Верхняя полка над книгами, справа от ТВ.','Top shelf above the books, right of the TV.'),
+             'shelf':(LEDGE,2,L('Верхняя полка над книгами, у окна.','Top shelf above the books, near the window.'),
                       L('Взять чёрную фигурку','Take the black figurine'),L('В стекле отразилась красная искра. Выше.','A red spark in the glass. Higher up.'))
             }[phase]
             self.text(L('Поиск','Search')+f'   {idx} / 3',('[E]   '+act) if self.near(pos) else goal,story if t<6 else '',
@@ -194,7 +213,7 @@ class SecondMorning:
             self.mode('sleep');g['sound']('rustle')
         if p=='again' and key=='e':
             g['stop_sound'](g['alarm']);g['alarm']=None;self.mode('read')
-        if p=='read' and key in ('t','e') and self.near(TV):
+        if p=='read' and key in ('t','e') and self.near(LETTER):
             g['letter'].enabled=False;self.mode('glass');g['sound']('rustle')
         if p=='glass' and self.near(WINDOW):
             if key=='e':

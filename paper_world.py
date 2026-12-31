@@ -71,6 +71,8 @@ class PaperFall:
 class Stream:
     def __init__(self,g):
         w=g['world'];rng=Random(217)
+        from airborne import drift
+        drift(g,(0,0,5),(12,8,10,.051),(.32,1.,.72),1.53,800)
         camera.position=(0,0,0);camera.rotation=(0,0,0);camera.fov=65
         g['Prop'](parent=w,model='quad',scale=(145,97),z=49,shader=voidsky,double_sided=True)
         self.words=[]

@@ -31,7 +31,7 @@ class ApartmentDetails:
             self.curtains.append(Entity(parent=world, model='cube',
                                        position=(-.72+i*.10, 1.98, 7.72),
                                        scale=(.09,1.15,.025), color=color.rgb32(52+i*3,58+i*3,63+i*3)))
-        self.float = Entity(parent=world, model='sphere', position=(9.45,.48,-3.85),
+        self.float = Entity(parent=world, model='sphere', position=(9.94,.48,-3.57),
                             scale=(.08,.035,.08), color=color.rgb32(115,142,152), enabled=False)
         # Stationary details stay against walls and do not add route collisions.
         for x in (-10.8, -5.15):

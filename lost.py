@@ -9,7 +9,7 @@ class Memory:
     def __init__(self,ep):
         self.ep=ep;self.g=g=ep.g;self.L=ep.tr
         self.mode('rewind')
-        camera.position=g['home_pos']((-.9,1.55,5.25));camera.rotation=(7,0,0);camera.fov=69
+        camera.position=g['home_pos']((-.9,1.55,2.77));camera.rotation=(7,180,0);camera.fov=69
         g['sound']('tape')
         self.stage=0;self.pages=set();self.keys='';self.post_time=None
         self.open=0.;self.call=None;self.note_until=0;self.msg='';self.floor=0
@@ -49,6 +49,8 @@ class Memory:
         scene.set_shader_input('mist_color',Vec4(.045,.055,.061,.46))
         scene.set_shader_input('mist_range',Vec2(4.,18.))
         landing.build(self)
+        from airborne import drift
+        drift(g,(0,2.5,1.5),(8,5,9,.04),(.83,.85,.68),-.34,440)
         g['sound']('shaft',True)
         self.say('На ключе выбито 217. Ящик на каждом этаже один и тот же.','217 is stamped on the key. Every floor has the same mailbox.',6)
 
@@ -139,7 +141,7 @@ class Memory:
                 if self.open==1 and self.gate.enabled:
                     self.gate.enabled=False;self.inner.text='___'
             landing.animate(self,t,dt)
-            goal=L('Этаж ','Floor ')+('01','02','07')[self.floor]+L('    /    Письма ','    /    Letters ')+str(len(self.pages))+' / 2'
+            goal=L('Этаж ','Floor ')+('01','02','07')[self.floor]+L('    /    Письма ','    /    Letters ')+str(len(self.pages))+' / 2'+('   [J]' if self.pages else '')
             if pl.z>2.54 and abs(pl.x)<1.24:
                 hint=L('Код из писем    /    Введи три цифры','Type the three digits from the letters')
             elif self.call is not None:hint=L('Зайди в лифт.','Step inside the lift.')

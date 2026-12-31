@@ -113,7 +113,7 @@ class Inferno:
         spread(3.7,1.37,[(6.65,.1,-.3,1.8),(6.66,0,-1.53,1.94),(6.65,0,-2.53,1.45),(7.66,.17,-3.01,1.43),(9.6,.21,-3.83,1.7)])
         spread(2.5,1.52,[(3.25,1.92,-1.62,.63),(4.27,1.85,-1.88,.68),(5.19,1.71,-2.51,.77),(6.16,1.79,-3.42,.69),(6.77,1.89,-4.33,.64)])
         spread(1.25,1.08,[(-.9,1.86,6.85,.72),(.23,1.84,6.34,.75),(1.37,1.86,5.75,.67),(2.74,1.81,4.81,.72),(3.36,1.89,3.78,.68)])
-        self.extra=[(-.92,.18,6.06,1.58,1.28),(-.36,.41,6.76,1.77,1.62),
+        self.extra=[(-.92,.18,1.94,1.58,1.28),(-.36,.41,1.24,1.77,1.62),
                     (2.47,.06,6.14,1.15,2.36),(3.55,.09,6.34,1.24,2.76),
                     (4.4,.08,6.22,1.42,3.16),(5.45,.05,6.31,1.46,3.55),
                     (7.21,.28,2.21,1.44,3.72)]
@@ -126,7 +126,7 @@ class Inferno:
         self.layers=[]
         rand=random.Random(217)
         level=g['lighting'].level
-        for layer,count in enumerate((level+2,level+2,level*8,level*4)):
+        for layer,count in enumerate((level+2,level*2+3,level*12,level*7)):
             v=[];c=[];uv=[]
             for j,(x,y,z,h,delay) in enumerate(self.fuel+self.extra):
                 for i in range(count):
@@ -168,7 +168,7 @@ class Inferno:
             g['announce']('Too hot! Step away from the flames.',1.75)
         if self.health<=0:
             self.health=100.;self.heat=0.
-            g['teleport']((-8.8,.05,3.8));p.rotation_y=90
+            g['teleport']((-7.95,.05,3.92));p.rotation_y=90
             g['announce']('Try again. Keep to the middle of the corridor.',4)
         g['shade'].color=color.rgba32(139,26,5,int(self.heat*79))
         p.speed=.875*(1-.19*self.heat)

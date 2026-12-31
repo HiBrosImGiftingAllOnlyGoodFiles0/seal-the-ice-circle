@@ -217,9 +217,10 @@ void main(){
         float moon=pool(p,n,vec3(4.2,1.93,4.47),3.25)*2.85+
                    pool(p,n,vec3(-.44,1.82,4.19),2.48)*(2.1+.15*sin(t*12.))+
                    pool(p,n,vec3(5.35,2.32,-2.3),2.42)*2.23;
+        moon+=pool(p,n,vec3(.42,2.28,-2.52),1.74)*1.93;
         vec3 light=vec3(.49,.535,.59)+vec3(1.23,.93,.635)*warm+vec3(.46,.68,.94)*moon;
         float floorMask=1.-smoothstep(.03,.17,p.y);
-        float occ=shadow(p.xz,vec2(-5.28,3.24),vec2(.76,.97))+
+        float occ=shadow(p.xz,vec2(-5.77,2.4),vec2(.97,.76))+
             shadow(p.xz,vec2(2.04,2.76),vec2(.7,.5))+shadow(p.xz,vec2(3.78,2.7),vec2(.6,.42))+
             shadow(p.xz,vec2(.84,4.14),vec2(.98,.57));
         float visibility=1.;
@@ -229,7 +230,7 @@ void main(){
             float sill=shadow(p.xy,vec2(-.52,1.24),vec2(.86,1.05))*smoothstep(4.39,4.66,p.z);
             float sofa=shadow(p.xy,vec2(.87,.52),vec2(1.17,.95))*smoothstep(4.23,4.61,p.z);
             light*=1.-.68*max(sill,sofa);
-            float glass=pool(p,n,vec3(-.56,1.14,3.93),1.42);
+            float glass=pool(p,n,vec3(-.56,1.14,.79),1.42);
             light+=glass*vec3(.19,.43,.51)*(.85+.09*sin(t*7.));
         }
         if(finish==1||(finish==7 && p.y<.04)){
@@ -240,7 +241,7 @@ void main(){
         if(environment.y>1.5){
            float pulse=.96+.11*sin(11.*t)+.09*sin(6.*t+sin(t*21.));
            float glow=pool(p,n,vec3(-4.57,.9,3.5),3.4)+pool(p,n,vec3(4.8,.79,.88),4.1)
-             +pool(p,n,vec3(-.38,.87,3.85),3.3)+pool(p,n,vec3(2.23,1.04,-2.95),3.3);
+             +pool(p,n,vec3(-.54,.87,.68),3.3)+pool(p,n,vec3(3.85,1.59,-.95),2.57)+pool(p,n,vec3(2.23,1.04,-2.95),3.3);
            float spread=smoothstep(0.,9.,burn_age);
            if(finish==2||finish==1||finish==6){
                float soot=smoothstep(.14,.7,glow+spread*.18);
@@ -257,7 +258,7 @@ void main(){
         }else if(finish==3){
             rgb+=vec3(.09,.13,.16)*pow(1.-abs(n.y),4.)*(.25+.75*moon);
         }
-        vec3 lamp=p.x< -1.4?vec3(-4.47,1.1,3.46):p.z<0.?(p.x>4.2?vec3(6.07,2.27,-1.36):vec3(3.,2.25,-3.75)):vec3(1.85,2.2,2.76);
+        vec3 lamp=p.x< -1.4?vec3(-4.47,1.1,3.46):p.z<0.?(p.x>4.2?vec3(4.95,2.27,-1.36):vec3(3.,2.25,-3.75)):vec3(1.85,2.2,2.76);
         vec3 toLight=lamp-p;
         vec3 lane=p.x< -1.4?vec3(-4.17,2.,4.1):(p.x<2.5?vec3(0.,1.97,4.66):vec3(4.2,1.97,4.68));
         vec3 ray=lane-p;

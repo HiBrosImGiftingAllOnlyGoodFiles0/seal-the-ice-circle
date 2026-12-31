@@ -94,7 +94,9 @@ class Collapse:
                      scale=(.009,.042,.01),rotation_z=r.uniform(-40,40),color=color.rgb32(255,207,97),shader=unlit_shader)
             pivot.rotation_x=89
             self.wires.append((pivot,tip))
-        Text(parent=w,text='220 V',position=(3.32,1.95,-1.63),rotation_y=90,scale=3,origin=(0,0),double_sided=True,color=color.orange)
+        from ember import Breaker
+        self.breaker=Breaker(g)
+        Text(parent=w,text='220 V',position=(6.53,1.95,-1.63),rotation_y=90,scale=3,origin=(0,0),double_sided=True,color=color.orange)
     def throw(self,obj,delay,dest,rotation):
         self.drops.append((obj,Vec3(obj.position),dest,delay,rotation))
 
@@ -148,6 +150,7 @@ class Collapse:
             self.hall=t;g['sound']('arc')
             g['announce']('Live wires! Keep to the centre.',3.)
         if self.hall is not None:
+            self.breaker.update(t-self.hall)
             for i,(e,tip) in enumerate(self.wires):
                 u=max(0.,t-self.hall-i*.44)
                 e.rotation_x=89*(1-ease(u/.64))+22*sin(7*u)*exp(-.89*u)

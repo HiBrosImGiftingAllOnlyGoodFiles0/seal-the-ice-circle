@@ -166,7 +166,7 @@ def run_smoke(g):
     import ursina
     saved_dt = ursina.time.dt
     for start_pos, end_pos in [((-6.2,0,4),(-3,0,4)), ((-3,0,4),(0,0,4)),
-                               ((5,0,1),(5,0,-4)), ((5,0,-4),(8,0,-4))]:
+                               ((5,0,1),(5,0,-4)), ((5,0,-4),(8,0,-4)), ((5,0,-4),(1,0,-4))]:
         start_point, end_point = g['home_pos'](start_pos), g['home_pos'](end_pos)
         direction = end_point - start_point
         player.position = start_point
@@ -203,11 +203,17 @@ def run_smoke(g):
     g['dark']=0; g['shade'].color=(0,0,0,0)
     snapshot('bedroom',(-8.8,.03,3.8),0,14)
     snapshot('kitchen',(1,.03,2.8),45,5)
+    snapshot('washroom',(1.9,.03,-4),-90,18)
     snapshot('bath',(8.1,.03,-4.9),35,12)
     check('wake')
     step('wake'); check('letter')
-    step('letter',(-.9,0,7.2),'t'); assert g['letter_panel'].enabled
+    player.position=g['home_pos']((-.89,.03,5.31))
+    g['update']()
+    snapshot('letter-cabinet',(-.89,.03,5.31),0,36)
+    assert g['floe_ui'].root.enabled
+    step('letter',(-.9,0,6.2),'e'); assert not g['letter'].enabled; assert g['letter_panel'].enabled
     assert not player.cursor.enabled
+    snapshot('paper-letter')
     g['update']()
     check('letter')
     g['input']('escape')
@@ -237,7 +243,7 @@ def run_smoke(g):
     assert g['water'] == g['BATH_FULL']
     assert abs(g['water_obj'].y - g['BATH_WATER_HIGH']) < .0001
     snapshot('bath-filled', (8.1, .03, -4.9), 40, 42)
-    snapshot('bath-mirror', (9.8,.01,-4.48),12,4)
+    snapshot('bath-mirror', (8.17,.01,-4.48),4,4)
     snapshot('wet-tiles', (7.95,.01,-3.27),135,45)
     player.position = g['home_pos'](g['MIRROR_ACTION'][1])
     assert g['nearby_action']() == ('E', 'Inspect the mirror')
@@ -266,6 +272,8 @@ def run_smoke(g):
     check('door')
     step('door', g['DOOR_POS'])
     check('portal')
+    assert not g['nearby_action']() or g['player'].z>-4
+    snapshot('drain',(8.43,.03,-4.31),80,48)
     step('portal',g['PORTAL_POS']); check('ice_drop'); render(); snapshot('ice',(0,0,-8),0,3)
     step('ice_drop'); check('follow')
     player.position = Vec3(0, 0, -8)
@@ -274,8 +282,18 @@ def run_smoke(g):
     elapsed_on_ice = glitch_time = max_detour = 0.0
     crack_starts = glitch_starts = 0
     encounter = g['ice_encounter']
+    jumps=0
     while g['phase'] in ('follow', 'quest_route') and elapsed_on_ice < 30:
-        player.z = min(26, player.z + player.speed * ursina.time.dt)
+        if g['storm'].leap.age is None:
+            if any(0<edge-player.z<.72 for edge in (0,18,21)):
+                player.rotation_y=0
+                jumps+=1
+                snapshot('jump'+str(jumps),(player.x,0,player.z),0,31)
+                g['input']('space')
+            else:
+                player.z=min(28.7,player.z+player.speed*ursina.time.dt)
+                player.x=1.71 if 6.5<player.z<10.5 else -1.46 if 23.6<player.z<27.6 else 0
+        assert g['storm'].t is None,('unexpected dive',player.position)
         if g['phase'] == 'quest_route':
             solve_station()
             ursina.time.dt = .01
@@ -299,11 +317,15 @@ def run_smoke(g):
     assert crack_starts == glitch_starts == 1
     assert abs(glitch_time - GLITCH_DURATION) <= ursina.time.dt / 2
     assert encounter.crack.enabled and not encounter.glitch.enabled
-    assert max_detour > 1.6 and abs(g['seal'].x) < .001
+    assert max_detour > 3.6 and g['seal'].y<-.35 and all(s.z>30 and s.y<-.35 for s in g['family'])
+    assert jumps==3
     assert len(g['family']) == 6
+    g['update']()
+    snapshot('witnesses',(0,.01,28.24),0,18)
+    snapshot('horizon',(2.7,.01,26.0),22,0)
     render()
     print(f'SMOKE PASS: one crack, seal detour, one {glitch_time:.2f}s sky glitch, {elapsed_on_ice:.1f}s ice route')
-    step('circle',(0,0,30))
+    step('circle',(0,0,29.1))
     check('fire_exit')
     assert g['player'].speed == .875
     assert not g['seal'].enabled
@@ -331,7 +353,8 @@ def run_smoke(g):
     assert g['cold_door'].rotation_y< -80 and all(e.parent==g['world'] for e,*_ in disaster.food)
     assert len(disaster.drops)==27 and all(abs(e.y-end.y)<.001 for e,_,end,*_ in disaster.drops)
     assert disaster.hall is not None and all(abs(e.rotation_x)<1 for e,_ in disaster.wires)
-    snapshot('fallen-tv',(-.94,.03,3.79),0,33)
+    assert disaster.breaker.lid.y < .06
+    snapshot('fallen-tv',(-.94,.03,3.79),180,33)
     snapshot('fallen-fridge',(4.85,.03,3.74),132,22)
     snapshot('wires',(5,.03,.05),180,0)
     print('SMOKE PASS: fire, recovery, falling objects settle, fridge contents, hanging wires')

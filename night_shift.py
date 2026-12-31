@@ -11,6 +11,8 @@ class Shift:
         self.g=g=ep.g
         ep.blank()
         ep.mode('dispatch')
+        from airborne import drift
+        drift(g,(0,1.53,1.16),(6,2.8,4.8,.026),(.69,.9,.98),.42,306)
         ep.grade((1.,1.,1.))
         g['teleport']((0,.02,-2.9))
         w=g['world'];p=g['Prop'];batch=Batch(w);b=batch.box

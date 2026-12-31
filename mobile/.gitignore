@@ -1,0 +1,7 @@
+node_modules/
+web/
+*.log
+*.keystore
+*.jks
+*.p12
+*.pass

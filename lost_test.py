@@ -14,7 +14,7 @@ def run(g):
         if os.getenv('SEAL_SCREENSHOTS'):app.win.getScreenshot().write(Filename.fromOsSpecific(str(Path(os.environ['SEAL_SCREENSHOTS'])/(name+'.png'))))
     ep.begin(True);wait(2);inp('1');wait(2);inp('e');wait(5);inp('e')
     assert g['phase']=='read',g['phase']
-    p.position=g['home_pos']((-.85,0,5.86));inp('f');wait(2.8)
+    p.position=g['home_pos']((-.85,0,2.35));inp('f');wait(2.8)
     assert g['phase']=='archive'
     snap('oldtv')
     p.position=(3.7,.02,1.6);p.rotation_y=64;p.camera_pivot.rotation_x=19;snap('oldhome')
@@ -41,7 +41,8 @@ def run(g):
             print('STAIR WALK',p.position,flush=True)
         p.position=(-3.23,3.2,8.8);wait(.2);assert m.floor==floor
         if floor and floor not in m.pages:
-            p.position=(2.55,.02,.3);p.camera_pivot.rotation_x=10;inp('e');wait(1.7);snap('mail')
+            p.position=(2.55,.02,.3);p.camera_pivot.rotation_x=10;inp('e');wait(1.7);assert not m.note.enabled;snap('mail')
+            inp('j');assert g['letter_panel'].enabled;snap('journal');inp('j')
     p.position=(0,.02,.1);p.camera_pivot.rotation_x=4;inp('e');wait(.4)
     inp('escape');age=g['elapsed'];wait(.8);assert g['elapsed']==age;inp('escape');wait(1.5)
     assert m.open==1 and not m.gate.enabled

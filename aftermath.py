@@ -13,6 +13,7 @@ class Aftermath:
     def __init__(self, game):
         self.g = game
         self.age = 0.0
+        self.repeat=False
         self.saved_speed = game['player'].speed
         game['collapse']=True
         try:game['apartment']()
@@ -53,6 +54,14 @@ class Aftermath:
         mouse.locked=False
         g['night']=False
         g['clear']()
+        if self.repeat:
+            g['aftermath']=None
+            g['dark']=0
+            g['shade'].color=color.clear
+            g['scene'].set_shader_input('burn_age',0.)
+            g['announce']('')
+            g['morning'].wake(escaped=True)
+            return
         g['setphase']('fall_grass')
         g['shade'].color=color.clear
         for effect in (g['vignette'],g['frost'],g['grain'],g['soft_haze']):
@@ -68,6 +77,8 @@ class Aftermath:
             camera.set_shader_input('blur_strength',0.)
             camera.set_shader_input('cold',0.)
         self.build_yard()
+        from airborne import drift
+        drift(g,(0,3.61,0),(10,7.1,9,.036),(1.,.62,.26),1.21,284)
         g['lighting'].exterior(g['world'])
         g['sound']('wind',True)
         g['announce']('Your knees give way. Cold grass. The stars are still here.',7)
