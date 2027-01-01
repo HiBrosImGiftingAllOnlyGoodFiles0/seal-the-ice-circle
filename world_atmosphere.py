@@ -125,8 +125,11 @@ void main(){
     float rough=.62;
     float metal=finish==3?.79:.0;
     if(finish>0){
-        vec3 T=abs(n.x)>.67?vec3(0.,0.,1.):vec3(1.,0.,0.);
-        vec3 B=abs(n.y)>.67?vec3(0.,0.,1.):vec3(0.,1.,0.);
+        // Pick exactly one projection, including at diagonal bevels.
+        vec3 axis=abs(n);
+        bool floorFace=axis.y>=max(axis.x,axis.z);
+        vec3 T=(!floorFace && axis.x>axis.z)?vec3(0.,0.,1.):vec3(1.,0.,0.);
+        vec3 B=floorFace?vec3(0.,0.,1.):vec3(0.,1.,0.);
         float frequency=finish==1?.54:finish==2?.61:finish==4?1.7:finish==5?.24:
                         finish==7?(environment.y<-.5?.33:.76):.95;
         vec2 uv=vec2(dot(p,T),dot(p,B))*frequency;
@@ -134,9 +137,10 @@ void main(){
         rough=clamp(texture(rough_map,uv).r,.14,.96);
         if(relief>0.){
             vec3 tn=texture(normal_map,uv).xyz*2.-1.;
+            T=normalize(T-n*dot(T,n));
+            B=normalize(B-n*dot(B,n)-T*dot(B,T));
             vec3 slope=T*tn.x+B*tn.y;
-            slope-=n*dot(n,slope);
-            float gain=finish==4?.77:finish==5?.76:finish==2?1.34:1.1;
+            float gain=finish==4?.78:finish==5?.95:finish==3?1.34:finish==2?1.24:1.04;
             n=normalize(n*max(tn.z,.35)+slope*gain*relief);
         }
     }

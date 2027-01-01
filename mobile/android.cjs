@@ -7,7 +7,7 @@ const java=process.env.SEAL_JDK||((process.env.JAVA_HOME||'C:/jdk-21.0.10')+'/bi
 fs.mkdirSync(tools,{recursive:true});
 const tmp=fs.mkdtempSync(tools+'/apk-');
 const key=tools+'/seal-local.p12', pass=tools+'/seal.pass';
-const output=p.resolve('../STIC_Ember_Android.apk');
+const output=p.resolve('../STIC_0.9.1_Android.apk');
 if(!fs.existsSync(key)){
   if(!fs.existsSync(pass))fs.writeFileSync(pass,crypto.randomBytes(25).toString('hex'),{flag:'wx'});
   exec(java+'keytool.exe','-genkeypair','-alias','seal','-keyalg','RSA','-keysize','3072','-validity','10000','-dname','CN=Seal Local Build','-keystore',key,'-storepass:file',pass);

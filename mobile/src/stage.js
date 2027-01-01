@@ -78,7 +78,7 @@ export function label(str,bg='#132430',fg='#ddfcf8',size=70){
 const palette={skin:0xd0d9d5,belly:0xfff4dc,nose:0x252330,flipper:0x8ca9b1,eye:0x07121c,highlight:0xffffff,cloth:0x72969c,fold:0x48666c,ivory:0xf6e8cd,chrome:0xa8c2c6,wood:0x895b40,black:0x12202a,cavity:0x526872,rim:0xcfddde}
 export class Stage{
  constructor(scene){
-  this.scene=scene; this.blocks=[];this.mats=new Map();this.tex={};this.perFrame=[];this.shapes={}
+  this.surfaceData=new Map();this.materialJobs=[];this.disposed=false;this.scene=scene; this.blocks=[];this.mats=new Map();this.tex={};this.perFrame=[];this.shapes={}
   this.geom={spot:new T.OctahedronGeometry(1),box:new T.BoxGeometry(),ball:new T.SphereGeometry(1,18,12),cyl:new T.CylinderGeometry(1,1,1,12),plane:new T.PlaneGeometry()}
   this.root=new T.Group();scene.add(this.root)
   this.halo=paint(128,128,c=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'white');g.addColorStop(.18,'#ffffff92');g.addColorStop(.45,'#ffffff39');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,128,128)})
@@ -97,7 +97,7 @@ export class Stage{
     o.bumpMap=o.map
     o.bumpScale=kind==='ice'?.026:.012
   }
-  const m=hd&&this.level>1?new T.MeshStandardMaterial(o):kind==='lit'?new T.MeshBasicMaterial(o):this.level===1&&o.map&&!shiny?new T.MeshLambertMaterial(o):new T.MeshPhongMaterial({...o,shininess:shiny||8,specular:shiny?0x657b85:0x101010})
+  const m=hd&&this.level>1?new T.MeshStandardMaterial(o):kind==='lit'?new T.MeshBasicMaterial(o):this.level===1&&o.map&&!shiny&&!hd?new T.MeshLambertMaterial(o):new T.MeshPhongMaterial({...o,shininess:shiny||8,specular:shiny?0x657b85:0x101010})
   this.mats.set(key,m);return m
  }
  lit(c){return this.mat(c,'lit')}
@@ -125,9 +125,10 @@ export class Stage{
     if(!this.shapes[k]){
       const geo=new T.BufferGeometry()
       geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(i);geo.computeVertexNormals()
-      if(['cloth','fold'].includes(part)){
+      {
+        // Merged figurines can later acquire a metal material. Keep UVs on every part.
         const uv=[]
-        for(let j=0;j<vertices.length;j+=3)uv.push(vertices[j]*1.6,(vertices[j+1]+vertices[j+2])*1.6)
+        for(let j=0;j<vertices.length;j+=3)uv.push((vertices[j]+.39*vertices[j+2])*1.6,(vertices[j+1]+.83*vertices[j+2])*1.6)
         geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
       }
       this.shapes[k]=geo
@@ -173,7 +174,11 @@ export class Stage{
     const geo=m.geometry.clone()
     geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,m.matrixWorld))
     if(key==='solid'){
-     geo.deleteAttribute('uv')
+     if(!geo.attributes.uv){
+      const p=geo.attributes.position,coords=[]
+      for(let i=0;i<p.count;i++)coords.push(p.getX(i)+.39*p.getZ(i),p.getY(i)+.83*p.getZ(i))
+      geo.setAttribute('uv',new T.Float32BufferAttribute(coords,2))
+     }
      const count=geo.attributes.position.count
      const colors=new Float32Array(count*3)
      for(let i=0;i<count;i++)m.material.color.toArray(colors,i*3)
@@ -195,6 +200,9 @@ export class Stage{
   }
  }
  dispose(){
+  this.disposed=true
+  for(const entry of this.surfaceData.values())for(const t of entry.maps.values())t.dispose()
+  this.surfaceData.clear()
   let mats=new Set(this.mats.values()),geos=new Set([...Object.values(this.shapes),...Object.values(this.geom)])
   this.scene.traverse(o=>{if(o.material)mats.add(o.material);if(o.geometry)geos.add(o.geometry)})
   for(let m of mats){m.map?.dispose();m.bumpMap?.dispose();m.normalMap?.dispose();m.roughnessMap?.dispose();m.dispose()}geos.forEach(g=>g.dispose());Object.values(this.tex).forEach(t=>t.dispose());this.halo.dispose()

@@ -41,11 +41,15 @@ class Aftermath:
     def update_fire(self,dt):
         self.collapse.update(dt)
         self.fire.impact=self.collapse.time
-        if self.fire.update(dt,self.age):
+        shock=self.collapse.breaker
+        if self.fire.update(0 if shock.stunned else dt,self.age) and not shock.stunned:
             self.leave_house()
+        else:
+            shock.finish_frame()
 
     def leave_house(self):
         g=self.g
+        camera.rotation_z=0
         self.collapse=None
         g['crt_body']=g['cold_door']=None
         self.age=0.0
@@ -102,13 +106,16 @@ class Aftermath:
                color=color.rgb32(87,93,95),unlit=True)
         Entity(parent=world,model='cube',position=(0,-.08,7.3),scale=(65,.2,1.8),
                color=color.rgb32(56,63,66),unlit=True)
+        # Bake the static facade details together. Leave the road shader,
+        # grass, stars, lamps and falling camera independent.
+        architecture=Entity(parent=world)
         for i in range(-25,26):
-            Entity(parent=world,model='cube',position=(i*1.2,.026,7.3),scale=(.012,.004,1.7),
+            Entity(parent=architecture,model='cube',position=(i*1.2,.026,7.3),scale=(.012,.004,1.7),
                    color=color.rgb32(29,35,40),unlit=True)
         for side in (-1,1):
             for j in range(3):
                 x=side*(10+j*6)
-                house=Entity(parent=world,position=(x,0,21+j*4))
+                house=Entity(parent=architecture,position=(x,0,21+j*4))
                 facade=Entity(parent=house,model='cube',y=3,scale=(5,6,5),
                               color=color.rgb32(102+j*5,109+j*4,120+j*4),unlit=True)
                 g['apply_tex'](facade,g['P']+'wall_liminal.png')
@@ -134,6 +141,8 @@ class Aftermath:
                         Entity(parent=house,model='cube',position=(col,row,-2.59),scale=(.85,1.05,.025),
                                color=color.rgb32(119,109,76) if self.rng.random()<.24 else color.rgb32(11,20,29),
                                unlit=True)
+        architecture.clearModelNodes()
+        architecture.flattenStrong()
         for x in (-4,4):
             Entity(parent=world,model='cube',position=(x,1.9,7),scale=(.075,3.8,.075),
                    color=color.rgb32(35,42,46),unlit=True)

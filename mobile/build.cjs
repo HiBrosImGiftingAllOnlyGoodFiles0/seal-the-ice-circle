@@ -33,13 +33,19 @@ const local={name:'seal',setup(build){
   build.onLoad({filter:/.*/,namespace:'seal'},({path:f})=>({contents:fs.readFileSync(f),loader:f.endsWith('.json')?'json':'js'}));
 }};
 async function compile(){
+const embedded={}
+for(const f of fs.readdirSync('assets/maps')){
+ if(f.endsWith('_256.jpg'))embedded[f.slice(0,-4)]=fs.readFileSync('assets/maps/'+f).toString('base64')
+}
+if(Object.keys(embedded).length!==24)throw Error('Incomplete fallback materials')
 const js=(await esbuild.build({plugins:[local],entryPoints:['src/game.js'],bundle:true,minify:true,write:false,format:'iife',target:'chrome80',
- nodePaths:[path.resolve(bin)],define:{POLAR_IMAGE:JSON.stringify('data:image/png;base64,'+fs.readFileSync('assets/polar.png').toString('base64')),POLAR_SHADER:JSON.stringify(fs.readFileSync('assets/ocean.glsl','utf8')),PHOTO_DATA:JSON.stringify('data:image/png;base64,'+fs.readFileSync('assets/negative.png').toString('base64')),GAME_AUDIO:JSON.stringify(sounds),QA:process.argv.includes('--qa')?'true':'false'}})).outputFiles[0].text;
+ nodePaths:[path.resolve(bin)],define:{BASE_MAPS:JSON.stringify(embedded),POLAR_IMAGE:JSON.stringify('data:image/png;base64,'+fs.readFileSync('assets/polar.png').toString('base64')),POLAR_SHADER:JSON.stringify(fs.readFileSync('assets/ocean.glsl','utf8')),PHOTO_DATA:JSON.stringify('data:image/png;base64,'+fs.readFileSync('assets/negative.png').toString('base64')),GAME_AUDIO:JSON.stringify(sounds),QA:process.argv.includes('--qa')?'true':'false'}})).outputFiles[0].text;
 const html=fs.readFileSync('src/ui.html','utf8').replace('SAVE_SEAL',()=> 'data:image/png;base64,'+fs.readFileSync('assets/save_pup.png').toString('base64')).replace('/*CSS*/',()=>fs.readFileSync('src/game.css','utf8')).replace('/*CODE*/',()=>js.replace(/<\/script/gi,'<\\/script')).replace('<!--LICENSE-->',()=> '<!--\n'+fs.readFileSync(bin+'three/LICENSE','utf8')+'\n-->');
-const output=process.argv.includes('--qa')?'../.seal-tools/ember-rc-qa':'web'
+const output=process.argv.includes('--qa')?'../.seal-tools/stic091qa':'web'
 fs.mkdirSync(output,{recursive:true});fs.writeFileSync(output+'/index.html',html);
 fs.mkdirSync(output+'/maps',{recursive:true})
 for(const file of fs.readdirSync('assets/maps')){
+ if(file.endsWith('_256.jpg'))continue
  const id=file.slice(0,-4)
  fs.writeFileSync(output+'/maps/'+id+'.js','window.sealMap("'+id+'","'+fs.readFileSync('assets/maps/'+file).toString('base64')+'")')
 }

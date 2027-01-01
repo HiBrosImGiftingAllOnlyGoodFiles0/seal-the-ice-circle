@@ -92,3 +92,5 @@ input[type=range]{accent-color:var(--ice);display:block;width:100%;height:32px;t
 #saving,#submerged{position:fixed;pointer-events:none;opacity:0}
 #saving{left:2.8vw;bottom:2.2vh;width:clamp(29px,7.2vh,51px);filter:drop-shadow(0 2px 4px #00121a)}
 #submerged{inset:0;background:radial-gradient(ellipse at 50% 30%,#021321,#000509)}
+
+#eyelids{position:fixed;inset:0;pointer-events:none;z-index:8;background:linear-gradient(to bottom,#010205 var(--shut),transparent calc(var(--shut) + 3%)),linear-gradient(to top,#010205 var(--shut),transparent calc(var(--shut) + 3%))}

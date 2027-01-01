@@ -1,3 +1,4 @@
+import {morningSea,foldedBoat} from './dawn.js'
 import {night,dissolve} from './memories.js'
 import * as T from 'three'
 import {PI, label, paint, clamp, rand} from './stage.js'
@@ -213,13 +214,10 @@ export function epilogueScene(w,area){
  }else if(['shore','crossing','dawn','echo'].includes(area)){
   if(area!=='dawn')outSky(w,true)
   else appearance(w,0xd69478,0xffd9ab,2.0)
-  w.box(0,-.12,-5,60,.14,110,w.mat(area==='dawn'?0x7b899e:0x526985,'sea',[9,19],70))
-  w.box(-2.8,-.06,.38,5.31,.16,3.2,w.mat(0xa6cbdc,'ice',2,64))
-  const boat=w.group(0,.12,.35)
-  w.box(0,0,0,.32,.097,.54,0xe8d8b2,boat)
-  for(const sign of [-1,1])w.box(0,.068,sign*.23,.33,.095,.083,0xe4d4ae,boat).rotation.x=sign*.43
-  const pup=w.seal(-.8,.2,-.89,.59,.52)
-  if(area==='echo')w.seal(1.12,.13,-2.49,.89,1.2,w.root,true)
+  if(area!=='dawn')w.box(0,-.12,-5,60,.14,110,w.mat(area==='dawn'?0x7b899e:0x526985,'sea',[9,19],70))
+  const boat=foldedBoat(w)
+  const pup=w.seal(-.8,-.155,-.89,.82,.52)
+  if(area==='echo')w.seal(1.12,-.175,-2.49,.89,1.2,w.root,true)
   const markers=[[-1,-2.7],[1,-5.5],[0,-8.5]].map(([x,z])=>{
    const buoy=w.group(x*1.48,.09,z)
    w.cyl(0,0,0,.27,.13,trim,buoy);w.cyl(0,.32,0,.059,.66,stone,buoy)
@@ -229,17 +227,25 @@ export function epilogueScene(w,area){
   })
   w.perFrame.push((t,_,cam,s)=>{
    const index=['relayLeft','relayRight','relayCenter'].indexOf(s.id)
-   let z=area==='crossing'?-Math.max(0,index)*2.86-clamp(s.age/2)*1.47:area==='dawn'||area==='echo'?.4-s.age*.18:.33
-   boat.position.set((s.laneVisual||0)*1.48,.1+.029*Math.sin(t*2.2),z)
+   let z=area==='crossing'?-Math.max(0,index)*2.86-clamp(s.age/2)*1.47:area==='dawn'||area==='echo'?.4-Math.min(30,s.age)*.18:.33
+   boat.position.set((s.laneVisual||0)*1.48,-.024+.019*Math.sin(t*2.2),z)
    boat.rotation.z=.08*Math.sin(t*1.88)
    for(const [i,{buoy,lamp}] of markers.entries()){
     buoy.position.y=.09+.022*Math.sin(t*1.8+i)
     lamp.material.color.set(i<index?0x73e1cf: i===index?0xffc455:0x3e6066)
     buoy.visible=area==='crossing'||area==='echo'
    }
-   pup.position.z=area==='dawn'?z-.52:-.89
+   pup.position.y=-.165+.02*Math.sin(t*2)
+   if(area==='dawn'){
+    const progress=1-Math.exp(-s.age*.28)
+    pup.position.set(-1.05-progress*1.35,-.165+.023*Math.sin(t*2),z-.21-3.4*progress)
+    pup.rotation.y=.72+progress*2.65
+    cam.position.set(.26,1.04,z+3.02);cam.lookAt(-.24,.34,z-2.02)
+    return
+   }
    cam.position.set(0,1.28,z+2.58);cam.lookAt(0,.32,z-3.1)
   })
+  if(area==='dawn')morningSea(w,pup,boat)
  }
 }
 function view(w,eye,target){

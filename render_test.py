@@ -62,6 +62,8 @@ def capture(g):
     for level in (1,2,3):
         g['lighting'].level=level
         shot('quality'+str(level),(9.8,-4.48,12,4))
+        # Looking at the mirror can cull both horizontal surfaces.
+        shot('water-quality'+str(level),(8.12,-4.93,40,48))
         assert all(r.count for r in g['bathroom'].passes)
     g['ice']()
     shot('ice',(0,-7,0,4))

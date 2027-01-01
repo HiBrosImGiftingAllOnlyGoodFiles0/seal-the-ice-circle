@@ -2,8 +2,8 @@
   "name": "Тюлень · Ледяной круг",
   "ssr": true,
   "id": "sealtheicecircle.launch",
-  "v": "0.9.0",
-  "patch-if-exists": "Beta 2 Ember",
+  "v": "0.9.1",
+  "patch-if-exists": "Beta Ember",
   "main-directory": "START_GAME.bat",
   "cover": "cover.png",
   "icon": "icon.png"

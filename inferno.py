@@ -168,6 +168,7 @@ class Inferno:
             g['announce']('Too hot! Step away from the flames.',1.75)
         if self.health<=0:
             self.health=100.;self.heat=0.
+            g['aftermath'].collapse.breaker.reeling=False
             g['teleport']((-7.95,.05,3.92));p.rotation_y=90
             g['announce']('Try again. Keep to the middle of the corridor.',4)
         g['shade'].color=color.rgba32(139,26,5,int(self.heat*79))

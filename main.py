@@ -8,15 +8,17 @@ from panda3d.core import loadPrcFileData, Filename, WindowProperties
 launch_root=Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 window_icon=launch_root/'launcher'/'icon.ico'
 loadPrcFileData("", "sync-video false\nclock-mode limited\nclock-frame-rate 60\n")
+BENCH_SIZE=(3440,1440) if '--ultrawide' in sys.argv else (960,540)
+if '--serial' not in sys.argv and ('--smoke-test' not in sys.argv or '--bench' in sys.argv or '--pipeline' in sys.argv): loadPrcFileData('', 'threading-model Cull/Draw')
 SMOKE = '--smoke-test' in sys.argv
 if SMOKE:
     smoke_display = 'pandagl' if sys.platform == 'win32' else 'p3headlessgl'
-    loadPrcFileData('', f'window-type offscreen\naudio-library-name null\nload-display {smoke_display}\nwin-size 960 540\n')
+    loadPrcFileData('', f'window-type offscreen\naudio-library-name null\nload-display {smoke_display}\nwin-size {BENCH_SIZE[0]} {BENCH_SIZE[1]}\n')
     import screeninfo
-    screeninfo.get_monitors=lambda: [screeninfo.Monitor(x=0,y=0,width=960,height=540,is_primary=True)]
+    screeninfo.get_monitors=lambda: [screeninfo.Monitor(x=0,y=0,width=BENCH_SIZE[0],height=BENCH_SIZE[1],is_primary=True)]
 from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
-app=Ursina(window_type='offscreen' if SMOKE else 'onscreen', development_mode=False,vsync=False,size=(960,540) if SMOKE else (1280,720))
+app=Ursina(window_type='offscreen' if SMOKE else 'onscreen', development_mode=False,vsync=False,size=BENCH_SIZE if SMOKE else (1280,720))
 if not SMOKE and sys.platform=='win32' and window_icon.is_file():
     props=WindowProperties()
     props.setIconFilename(Filename.fromOsSpecific(str(window_icon)))
@@ -24,7 +26,7 @@ if not SMOKE and sys.platform=='win32' and window_icon.is_file():
 if SMOKE:
     camera.ui_lens.set_film_size(camera._ui_size*.5*16/9,camera._ui_size*.5)
     type(mouse).locked=property(lambda self:getattr(self,'_locked',False),lambda self,value:setattr(self,'_locked',value))
-window.title='Seal: The Ice Circle | Beta 0.9.0 / 2 Ember'; window.color=color.black; window.fps_counter.enabled=False
+window.title='Seal: The Ice Circle | Beta 0.9.1 Ember'; window.color=color.black; window.fps_counter.enabled=False
 camera.clip_plane_far=150
 camera.clip_plane_near = .047
 for debug_name in ("entity_counter","collider_counter","exit_button"):
@@ -158,6 +160,7 @@ def handmade(name,pos,size,rot=0,solid=False):
         root.collider=BoxCollider(root,center=Vec3(0,0,0),size=Vec3(1,1,1))
     return root
 
+from walk_probe import WalkProbe
 class GroundedController(FirstPersonController):
     def jump(self):
         if storm and storm.t is None and not (pause_panel.enabled or options.enabled or stations.panel.enabled or letter_panel.enabled):
@@ -165,8 +168,10 @@ class GroundedController(FirstPersonController):
     def update(self):
         if letter_panel.enabled or stations.panel.enabled:
             return
+        if phase=='fire_exit' and aftermath and aftermath.collapse.breaker.stunned:return
         old_x,old_z=self.x,self.z
-        super().update()
+        if not hasattr(self,'probes'):self.probes=WalkProbe()
+        self.probes.step(self)
         self.walked=getattr(self,'walked',0)+math.hypot(self.x-old_x,self.z-old_z)
         if settings['footsteps']!='on': self.walked=0
         elif self.walked>.73 and self.grounded:
@@ -813,6 +818,7 @@ def input(key):
     if not action or action[0] != 'E':
         return
     if phase == 'fire_exit':
+        if aftermath.collapse.breaker.stunned:return
         aftermath.leave_house()
         return
     if phase == 'seal_stars':
@@ -1548,6 +1554,24 @@ apartment(); clock.text=''; player.enabled=False; mouse.locked=False; player.cur
 desktop=DesktopMenu(globals())
 desktop.show()
 if SMOKE:
+    if '--arc-test' in sys.argv:
+        import ursina
+        start_game()
+        begin_aftermath()
+        player.position=home_pos((5.2,.03,-.22))
+        player.rotation_y=146
+        for i in range(84):
+            ursina.time.dt=.025
+            update()
+            if i in (14,29,80):
+                if i==14:assert aftermath.collapse.breaker.stunned
+                if i==29:assert shade.color.a>.98
+                if i==80:assert not aftermath.collapse.breaker.stunned and player.speed<.63
+                for _ in range(5):app.graphicsEngine.renderFrame()
+                if os.getenv('SEAL_SCREENSHOTS'):
+                    app.win.getScreenshot().write(Filename.fromOsSpecific(str(Path(os.environ['SEAL_SCREENSHOTS'])/f'arc-{i}.png')))
+        print('ARC PASS')
+        sys.exit(0)
     if '--storm-test' in sys.argv:
         from storm_test import check
         check(globals())

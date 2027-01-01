@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Seal The Ice Circle - Beta 0.9.0 - 2
+title Seal The Ice Circle - Beta 0.9.1
 set "PYTHONUTF8=1"
 set "PYTHONDONTWRITEBYTECODE=1"
 if exist "Seal.exe" (

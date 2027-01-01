@@ -22,6 +22,7 @@ function safeLegacySettings(){
 }
 const cfg={lang:0,bright:100,fov:63,volume:70,ambient:75,sense:95,steps:false,fx:true,hints:true,quality:0,textures:0,fps:60,stats:false,muted:false,...(read('settings')||safeLegacySettings())}
 let autoScale=1,slowFrames=0,fastFrames=0
+for(const key of ['quality','textures'])if(![0,1,2,3].includes(cfg[key]))cfg[key]=0
 const quality=()=>cfg.quality||autoLevel
 if(!Number.isFinite(cfg.fov)||cfg.fov<50||cfg.fov>95)cfg.fov=63
 const caps=[60,120,144,165]
@@ -70,10 +71,11 @@ function light(){
  $('lens').style.opacity=cfg.fx?'1':'0'
 }
 function change(area){
+ blink(0)
  if(world)world.dispose()
  $('heat').hidden=area!=='fire'
  $('heatShade').hidden=area!=='fire'
- world=new Stage(scene);world.level=quality();world.textureSize=256<<((cfg.textures||quality())-1);state.area=area;cam.fov=isFixed(area)?63:cfg.fov;cam.updateProjectionMatrix()
+ world=new Stage(scene);world.level=quality();world.textureSize=256<<((cfg.textures||(mobile?Math.min(quality(),2):quality()))-1);state.area=area;cam.fov=isFixed(area)?63:cfg.fov;cam.updateProjectionMatrix()
  if(area==='menu')title(world)
  if(area==='home'||area==='fire')home(world,area==='fire')
  if(area==='ice')ice(world)
@@ -81,6 +83,14 @@ function change(area){
  if(area==='ruins'||area==='archive'){home(world,false,area==="ruins");decorateHome(world,area)}
  if(!['menu','home','fire','ice','yard','ruins','archive'].includes(area))epilogueScene(world,area)
  configure(world,quality(),area,renderer)
+ const stageWorld=world
+ stageWorld.ready=false
+ stageWorld.materialsReady=Promise.all(stageWorld.materialJobs).then(()=>{
+  if(world!==stageWorld||stageWorld.disposed)return
+  stageWorld.ready=true
+  if(stageWorld.shadowLight)stageWorld.shadowLight.shadow.needsUpdate=true
+  if(mode!=='game'&&mode!=='menu')world.ready&&renderer.render(scene,cam)
+ })
 }
 function resetInput(){
  keys.clear();stick.x=stick.z=0;stick.id=look.id=null
@@ -106,7 +116,7 @@ function menu(){
  const more=saved&&!saved.done
  overlay('menu','<main class="start"><div class="eyebrow">SEAL &nbsp; / &nbsp; THE ICE CIRCLE</div><h1>'+L('Тюлень|Seal')+'</h1><div class="subtitle">'+L('Ледяной круг|The ice circle')+'</div><div class="mainBtns">'+
  (more?button('resume',L('Продолжить|Continue')+' <b>↗</b>',true):'')+button('new',L('Новая игра|New game')+' <b>→</b>',!more)+button('settings',L('Настройки|Settings')+' <b>☼</b>')+(endings.size?button('routeList','Концовки|Endings'):'')+'</div></main><div class="top"><button class="round" id="mute" aria-label="'+L('Звук|Sound')+'">'+svg(cfg.muted?'mute':'sound')+'</button>'+
- (!navigator.userAgent.includes('SealAndroid')&&document.fullscreenEnabled?'<button class="round" id="fullscreen" aria-label="Fullscreen">'+svg('full')+'</button>':'')+'</div><div class="version">BETA &nbsp; 0.9.0 / 2 · '+(isAndroid?'ANDROID EMBER':'PC / WEB')+' &nbsp; · &nbsp; '+L('ПОЛЯРНАЯ НОЧЬ|POLAR NIGHT')+'</div>','title')
+ (!navigator.userAgent.includes('SealAndroid')&&document.fullscreenEnabled?'<button class="round" id="fullscreen" aria-label="Fullscreen">'+svg('full')+'</button>':'')+'</div><div class="version">BETA &nbsp; 0.9.1 · '+(isAndroid?'ANDROID EMBER':'PC / WEB')+' &nbsp; · &nbsp; '+L('ПОЛЯРНАЯ НОЧЬ|POLAR NIGHT')+'</div>','title')
  click('new',()=>{unlock(cfg);if(more)confirmNew();else start()})
  click('resume',()=>{unlock(cfg);start(saved)})
  click('routeList',()=>showEndings())
@@ -127,8 +137,8 @@ function settings(inGame){
  let opts=[['steps','Звук шагов|Footsteps'],['fx','Эффекты|Effects'],['hints','Указатель|Guide'],['quality','Графика|Quality'],['textures','Текстуры|Textures'],['fps','Лимит FPS|FPS cap'],['stats','Счётчик кадров|Frame counter'],['lang','Язык|Language']]
  const preset=['Авто|Auto','Низкое|Low','Среднее|Medium','Высокое|High']
  const back=()=>inGame?pause():menu()
- card('settings','Настройки|Settings','<div class="settings">'+ranges.map(([id,name,min,max])=>'<label><output id="'+id+'V">'+cfg[id]+(id==='fov'?'°':'%')+'</output>'+L(name)+'<input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+cfg[id]+'"></label>').join('')+opts.map(([id,name])=>button(id,L(name)+' · '+(id==='fps'?cfg.fps:['quality','textures'].includes(id)?L(preset[cfg[id]])+(cfg[id]===0?' ('+L(preset[quality()]).toLowerCase()+')':''):id==='lang'?(cfg.lang?'English':'Русский'):cfg[id]?L('Вкл|On'):L('Выкл|Off')))).join('')+'</div><p class="small">'+L('Эффекты управляют вспышками, частицами и покачиванием камеры.|Effects control flashes, particles and head movement.')+'</p>',button('apply','Готово|Done',true),back,'SEAL   /   0.9.0 BETA 2 STORM')
- for(let [id] of ranges)$(id).oninput=e=>{cfg[id]=+e.target.value;$(id+'V').textContent=cfg[id]+(id==='fov'?'°':'%');if(id==='fov'&&inGame&&!isFixed(state.area)){cam.fov=cfg.fov;cam.updateProjectionMatrix();renderer.render(scene,cam)}if(id==='volume')cfg.muted=false;light();pref()}
+ card('settings','Настройки|Settings','<div class="settings">'+ranges.map(([id,name,min,max])=>'<label><output id="'+id+'V">'+cfg[id]+(id==='fov'?'°':'%')+'</output>'+L(name)+'<input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+cfg[id]+'"></label>').join('')+opts.map(([id,name])=>button(id,L(name)+' · '+(id==='fps'?cfg.fps:['quality','textures'].includes(id)?L(preset[cfg[id]])+(cfg[id]===0?' ('+L(preset[id==='textures'&&mobile?Math.min(quality(),2):quality()]).toLowerCase()+')':''):id==='lang'?(cfg.lang?'English':'Русский'):cfg[id]?L('Вкл|On'):L('Выкл|Off')))).join('')+'</div><p class="small">'+L('Эффекты управляют вспышками, частицами и покачиванием камеры.|Effects control flashes, particles and head movement.')+'</p>',button('apply','Готово|Done',true),back,'SEAL   /   0.9.1 BETA EMBER')
+ for(let [id] of ranges)$(id).oninput=e=>{cfg[id]=+e.target.value;$(id+'V').textContent=cfg[id]+(id==='fov'?'°':'%');if(id==='fov'&&inGame&&!isFixed(state.area)){cam.fov=cfg.fov;cam.updateProjectionMatrix();world.ready&&renderer.render(scene,cam)}if(id==='volume')cfg.muted=false;light();pref()}
  for(let [id] of opts)click(id,()=>{const scroll=layer.firstElementChild.scrollTop
    if(id==='fps')cfg.fps=caps[(caps.indexOf(cfg.fps)+1)%caps.length]
    else if(id==='quality'||id==='textures')cfg[id]=(cfg[id]+1)%4
@@ -138,7 +148,7 @@ function settings(inGame){
    if(id==='quality'||id==='textures'){
      resize();change(state.area);world.pixels=renderer.domElement.height
      for(const f of world.perFrame)f(time,0,cam,state)
-     renderer.render(scene,cam)
+     world.ready&&renderer.render(scene,cam)
    }
    settings(inGame)
    layer.firstElementChild.scrollTop=scroll})
@@ -164,7 +174,7 @@ function save(done=false){
  const unsafe=state.area==='ice'&&margin(pc.x,pc.z)<.9
  if(unsafe&&saved?.idx===idx)return
  if(state.area==='menu')return
- saved={idx,repeat:!!state.repeat,choice,done,lane:boatLane,boatPosition,focus:focusMark,health:state.health,x:unsafe?0:pc.x,z:unsafe?(state.id==='circle'?2.62:5.77):pc.z,yaw,pitch,elapsed,age:Math.min(10,state.age),fire:state.fire,boom:state.boom}
+ saved={idx,repeat:!!state.repeat,choice,done,lane:boatLane,boatPosition,focus:focusMark,health:state.health,x:unsafe?0:pc.x,z:unsafe?(state.id==='circle'?2.62:5.77):pc.z,yaw,pitch,elapsed,age:Math.min(10,state.age),fire:state.fire,boom:state.boom,arcAge:state.arcAge}
  if(write('progress',saved)){
   $('saving').animate([{opacity:0,transform:'rotate(-25deg)'},{opacity:1,offset:.12},{opacity:1,offset:.78},{opacity:0,transform:'rotate(335deg)'}],{duration:1550})
  }else say('Сохранения недоступны|Storage unavailable',4)
@@ -197,13 +207,14 @@ function enter(i,slot=null,restart=false){
    pc.x=st.area==='ice'?0:-4.0;pc.z=st.area==='ice'?6.12:.37
    yaw=st.area==='ice'?0:.14;pitch=st.area==='ice'?-.31:-.22;moveTime=bob=0
    state.health=slot?.health??100;state.heat=0;state.intensity=0;state.cough=0
-   state.fire=slot?.fire||0;state.boom=slot?.boom??-1
+   state.fire=slot?.fire||0;state.boom=slot?.boom??-1;state.arcAge=slot?.arcAge??-1;state.knockback=null;blink(0)
    if(locations[st.area]){[pc.x,pc.z]=locations[st.area];yaw=0;pitch=0}
    if(st.area==='archive'){yaw=-1.18;pitch=-.31}
    if(st.id==='morningAlarm'||st.id==='ashDrawer'){pc.x=-4;pc.z=.37;yaw=.12;pitch=-.22}
    if(st.area==='fire'){yaw=-1.19;pitch=-.13;sound('ear_ring',.075)}
    if(st.area==='yard')sound('rustle',.36,.77)
    if(slot){
+     if(slot.arcAge>=0&&slot.arcAge<1.56&&st.area==='fire')state.knockback={x:slot.x,z:slot.z}
     pc.x=slot.x;pc.z=slot.z;yaw=slot.yaw;pitch=slot.pitch
     // Migrate checkpoints saved before the new cabinets and shelf edges.
     if(!isFixed(st.area)&&!free(world,state,pc.x,pc.z)){
@@ -335,7 +346,7 @@ function branch(){
  s.links.forEach(([,id],i)=>click('branch'+i,()=>follow(id)))
 }
 function act(){
- if(state.fall)return
+ if(state.fall||state.knockback)return
  if(mode!=='game')return
  if(state.area==='yard'){if(canInteract())checkpoint('phone');return}
  if(!canInteract())return
@@ -469,7 +480,39 @@ function leap(landing=null){
  if(!landing){auto=false;path=[]}
  sound('rustle',.32)
 }
+function blink(value){
+ const eye=$('eyelids')
+ eye.hidden=value<=.001
+ if(!eye.hidden)eye.style.setProperty('--shut',Math.round(value*52)+'%')
+}
+function blast(dt){
+ if(state.arcAge<0){
+  if(state.boom<0||pc.z<2.42||pc.x<1.96||pc.x>4.05)return
+  state.arcAge=0
+  state.knockback={x:pc.x,z:pc.z}
+  path=[];navTimer=0
+  sound('tv_burst',.56,.89);sound('ear_ring',.10)
+ }
+ state.arcAge+=dt
+ if(!state.knockback)return
+ const t=state.arcAge,p=state.knockback,u=clamp((t-.11)/.36)
+ const k=1-(1-u)**3
+ const x=p.x+(2.14-p.x)*k,z=p.z+(3.04-p.z)*k
+ // Sweep, including long frames. Never land inside a wall or a cabinet.
+ const steps=Math.ceil(Math.hypot(x-pc.x,z-pc.z)/.04)
+ for(let i=steps;i>0;i--){
+  const X=pc.x+(x-pc.x)/i,Z=pc.z+(z-pc.z)/i
+  if(free(world,state,X,Z,true)){pc.x=X;pc.z=Z}else break
+ }
+ const shut=clamp((t-.26)/.15)*clamp((1.52-t)/.60)
+ blink(shut)
+ cam.position.set(pc.x,1.52-.23*k*clamp((1.75-t)/.6),pc.z)
+ cam.rotation.set(pitch+(cfg.fx?.12*sin(u*PI):0),yaw,cfg.fx?-.105*sin(k*PI*.8)*clamp((1.52-t)/.48):0,'YXZ')
+ cam.updateMatrixWorld()
+ if(t>=1.56){blink(0);state.knockback=null;path=[];navTimer=0;save()}
+}
 function walk(dt){
+ if(state.knockback)return
  if(state.jump){
    const j=state.jump,u=clamp((j.t+=dt)/.73)
    pc.x=j.x+j.dx*u;pc.z=j.z+j.dz*u
@@ -482,7 +525,7 @@ function walk(dt){
  const mag=Math.hypot(x,z)
  if(mag>.12)auto=false
  let dx=(x*cos(yaw)+z*sin(yaw))/Math.max(1,mag),dz=(-x*sin(yaw)+z*cos(yaw))/Math.max(1,mag)
- let stride=(state.area==='fire'?0.51*(1-.22*state.heat):1.02)*dt
+ let stride=(state.area==='fire'?0.51*(state.arcAge>=0?.70:1)*(1-.22*state.heat):1.02)*dt
  const before=[pc.x,pc.z]
  if(auto){
    if(navTimer<=0&&(!path.length||state.id!=='circle')){path=route(world,state,pc.x,pc.z);navTimer=3}
@@ -546,9 +589,10 @@ function tick(dt){
  if(state.id==='liftZero'&&state.age>=15){finish('lost');return}
  if(state.area==='fire'){
    state.fire+=dt
+   blast(dt)
    const exposure=world.heatAt(pc.x,pc.z,state.fire)
    state.heat+=(exposure-state.heat)*clamp(dt*3)
-   state.health=clamp(state.health+dt*(state.heat>.42?-7*state.heat:3),0,100)
+   if(!state.knockback)state.health=clamp(state.health+dt*(state.heat>.42?-7*state.heat:3),0,100)
    state.cough-=dt
    if(state.heat>.58&&state.cough<=0){
      say('Жар! Отойди от огня.|Too hot! Move away.',1.5)
@@ -557,7 +601,7 @@ function tick(dt){
    }
    if(state.health<=0){
      pc.x=-4;pc.z=.37;yaw=-1.19;pitch=-.13
-     state.health=100;state.heat=0;state.fire=0;state.boom=-1
+     state.health=100;state.heat=0;state.fire=0;state.boom=-1;state.arcAge=-1;state.knockback=null;blink(0)
      resetInput();flash();say('Слишком жарко. Держись середины прохода.|Too hot. Stay in the middle of the passage.')
      save()
    }
@@ -639,7 +683,7 @@ function draw(dt){
    time+=dt;if(live)tick(dt)
    world.pixels=renderer.domElement.height
    for(const fn of world.perFrame)fn(time,dt,cam,state)
-   renderer.render(scene,cam)
+   world.ready&&renderer.render(scene,cam)
  }
  if(!live)$('glitch').hidden=true
  timer+=dt

@@ -45,6 +45,8 @@ def run_second(g,from_story=False):
             assert g['aftermath'].repeat and not g['ruined'] and g['player'].enabled
             at((-5.75,0,4));inp('e');assert g['bedroom_door_open']
             at((4.9,0,-1.3));wait(1.1);snap('repeat-fire')
+            assert g['aftermath'].collapse.breaker.stunned
+            wait(.95);assert g['player'].speed<.63
             at((5,0,-6.6));wait(2.3)
             expect('drawer');assert g['ruined'] and not g['aftermath']
             snap('ash')

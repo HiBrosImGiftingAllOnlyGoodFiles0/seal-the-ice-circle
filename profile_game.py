@@ -18,6 +18,11 @@ def run(g):
             app._update()
             g['bathroom'].tick()
             app.graphicsEngine.renderFrame()
+        import cProfile, pstats
+        profile=name=='moving' and '--profile' in __import__('sys').argv
+        if profile:
+            prof=cProfile.Profile()
+            prof.enable()
         times=[]; cpu=[]; prev=clock.getFrameCount()
         start=timer.perf_counter()
         while len(times)<180 and timer.perf_counter()-start<4:
@@ -29,7 +34,11 @@ def run(g):
             g['bathroom'].tick()
             app.graphicsEngine.renderFrame()
             times.append(timer.perf_counter())
-        ms=(times[-1]-start)*1000/len(times)
+        app.graphicsEngine.syncFrame()
+        if profile:
+            prof.disable()
+            pstats.Stats(prof).strip_dirs().sort_stats('cumulative').print_stats(30)
+        ms=(timer.perf_counter()-start)*1000/len(times)
         print(name,clock.getFrameCount()-prev,'engine ticks',len(times),'frames',round(1000/ms,2),'fps',round(ms,2),'ms',round(statistics.mean(cpu),3),'ms update',len(ursina.scene.entities),'entities',g['world'].findAllMatches('**/+GeomNode').getNumPaths(),'nodes',flush=True)
         if os.getenv('SEAL_SCREENSHOTS'):
             app.win.getScreenshot().write(Filename.fromOsSpecific(str(Path(os.environ['SEAL_SCREENSHOTS'])/(name+'.png'))))
@@ -50,6 +59,11 @@ def run(g):
     bench('reflections')
     print('Reflection widths and renders', [(r.target.getXSize(),r.count) for r in g['bathroom'].passes])
     bench('moving')
+    g['teleport']((8.12,.01,-4.93))
+    g['player'].rotation_y=40
+    g['player'].camera_pivot.rotation_x=48
+    bench('pool')
+    print('After pool view:',[(r.image.getName(),r.count) for r in g['bathroom'].passes])
     g['ice']()
     bench('ice')
     g['begin_aftermath']()
@@ -58,6 +72,9 @@ def run(g):
     g['player'].camera_pivot.rotation_x=9
     g['aftermath'].age=9
     bench('fire')
+    g['teleport']((5.1,.01,-1.1))
+    g['player'].rotation_y=144
+    bench('breaker')
     g['aftermath'].leave_house()
     bench('yard')
 

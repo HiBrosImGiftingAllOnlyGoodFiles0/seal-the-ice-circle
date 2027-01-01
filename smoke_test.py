@@ -4,7 +4,7 @@ def run_smoke(g):
     from ursina import Vec3
     app=g['app']
     def render():
-        for _ in range(2):
+        for _ in range(4):
             g['bathroom'].tick()
             app.graphicsEngine.renderFrame()
     def snapshot(name, pos=None, angle=0, pitch=0):
@@ -342,6 +342,16 @@ def run_smoke(g):
     assert disaster.live and 0<g['fridge_set'].rotation_x<90
     assert g['crt_body'].rotation_x==-90
     snapshot('fridge-fall',(4.85,.03,3.74),132,22)
+    player.position=g['home_pos']((5.2,.03,-.22))
+    player.rotation_y=146
+    for _ in range(14):g['update']()
+    assert disaster.breaker.stunned
+    snapshot('breaker-impact')
+    for _ in range(15):g['update']()
+    assert player.x<2.3 and g['shade'].color.a>.98
+    for _ in range(44):g['update']()
+    assert not disaster.breaker.stunned and player.speed<.63 and g['shade'].color.a<.4
+    print('BREAKER PASS: impulse, blackout, recovery and slower escape')
     player.position=g['home_pos']((3.52,.03,-4))
     for _ in range(40):g['update']()
     assert fire.health==100 and fire.heat<.1
@@ -456,7 +466,7 @@ def run_smoke(g):
         for expected in ('off','medium','high'):
             g['change_option']('relief')
             assert load_settings(g['settings_path'])['relief']==expected
-        for expected in (120,144,165,60):
+        for expected in (165,60,120,144):
             g['change_option']('fps')
             assert load_settings(g['settings_path'])['fps']==expected
             assert g['active_cap']==60

@@ -14,7 +14,7 @@ DEFAULTS = {
     'fullscreen': False,
     'ssr':False,
     'blur': True,
-    'fps': 60, 'fov':90,
+    'fps': 144, 'fov':90,
     'footsteps':'auto',
     'relief':'high', 'quality':'auto', 'textures':512, 'brightness':105, 'stats':False,
 }

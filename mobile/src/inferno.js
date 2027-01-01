@@ -21,17 +21,31 @@ export function inferno(w,{frames,blue,screen}){
  const panel=w.box(3.9,1.67,2.99,.05,.49,.53,w.mat(0x829299,'steel'))
  const discharge=w.group(3.87,1.64,2.99)
  const arc=w.glow(0,0,0,2.17,0xa3efff,1,discharge)
- const chips=Array.from({length:24},()=>w.box(0,0,0,.011,.069,.012,w.lit(0xffdc82),discharge))
- let blown=false
+ const n=[0,108,156,212][w.level],geometry=new T.BufferGeometry()
+ const coords=new T.BufferAttribute(new Float32Array(n*6),3)
+ const colors=[],velocity=[]
+ for(let i=0;i<n;i++){
+  const rgb=i%4?[1,.55+.41*rand(),.11]:[.36,.84,1]
+  colors.push(...rgb,...rgb.map(x=>x*.38))
+  velocity.push([-.4-rand()*3.5,rand()*5.8-2.1,rand()*4.8-2.4,rand()*.20])
+ }
+ geometry.setAttribute('position',coords);geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ const streaks=new T.LineSegments(geometry,new T.LineBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+ streaks.frustumCulled=false;discharge.add(streaks)
  w.perFrame.push((t,dt,cam,s)=>{
-   if(s.boom<0)blown=false
-   if(!blown&&s.boom>0&&cam.position.z>1.74){blown=s.fire;s.sound('tv_burst',.36)}
-   const u=blown===false?0:Math.min(1,(s.fire-blown)/.77)
+   const u=clamp(s.arcAge/.77)
    panel.position.set(3.9-.51*u,1.67-1.635*u*u,2.99+.26*u);panel.rotation.z=u*1.57
-   discharge.visible=s.fx&&u>0&&u<1
+   discharge.visible=s.fx&&s.arcAge>=0&&s.arcAge<1.33
    if(!discharge.visible)return
-   arc.material.opacity=Math.max(0,1-3*u)
-   chips.forEach((c,i)=>{c.position.set(-u*(.33+i*.05),u*(1.4*sin(i*3.8)-1.7*u),sin(i*4)*u);c.rotation.z=i+u*6})
+   arc.material.opacity=clamp(1-4*u)
+   velocity.forEach(([x,y,z,delay],i)=>{
+    const age=Math.max(0,s.arcAge-delay)
+    for(let j=0;j<2;j++){
+     const a=Math.max(0,age-j*.044)
+     coords.setXYZ(2*i+j,x*a,y*a-4.91*a*a,z*a)
+    }
+   })
+   coords.needsUpdate=true
  })
  const cable=w.group()
  for(let i=0;i<3;i++)w.line([[.23+i*.12,2.76,-2.17],[.44,2.41,-.88],[1.84+i*.08,2.44,.39],[2.47+i*.12,2.66,2.43],[3.11+i*.12,2.23,3.43],[4.04,2.73,4.06]],.014,i===2?0x73391f:0x17171b,cable)

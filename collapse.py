@@ -146,7 +146,7 @@ class Collapse:
                 e.y+=(start.y-dest.y)*u*(1-u)
                 e.rotation=rot*ease(u)
                 e.set_shader_input('scorch',ease((t-delay-.84)/2.85))
-        if self.hall is None and z<1.62 and x>2.5:
+        if self.hall is None and z<.25 and x>2.5:
             self.hall=t;g['sound']('arc')
             g['announce']('Live wires! Keep to the centre.',3.)
         if self.hall is not None:

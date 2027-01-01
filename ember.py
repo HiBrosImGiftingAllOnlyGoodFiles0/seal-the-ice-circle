@@ -62,23 +62,79 @@ class Breaker:
         g['surface'](self.lid,'steel')
         self.root=prop(parent=g['world'],position=(6.5,1.72,-1.59),enabled=False)
         rng=Random(88)
-        self.bits=[]
-        for i in range(34):
-            s=prop(parent=self.root,model='cube',scale=(.018,.079,.019),shader=unlit_shader,
-                   color=color.rgb32(255,199,86) if i%3 else color.rgb32(180,242,255))
-            self.bits.append((s,Vec3(-rng.uniform(.3,2.56),rng.uniform(-1.2,3),rng.uniform(-1.4,1.4))))
+        self.fired=False
+        self.stunned=False
+        self.reeling=False
+        self.origin=None
+        from ursina import Shader
+        from panda3d.core import OmniBoundingVolume
+        # One draw for all trails. Vertex xyz encodes velocity and UV encodes
+        # launch time and the trailing endpoint.
+        shader=Shader(language=Shader.GLSL,vertex='''#version 130
+uniform mat4 p3d_ModelViewProjectionMatrix;
+uniform float age;
+in vec4 p3d_Vertex,p3d_Color;
+in vec2 p3d_MultiTexCoord0;
+out vec4 light;
+void main(){
+ float a=max(0.,age-p3d_MultiTexCoord0.x);
+ float tail=abs(p3d_MultiTexCoord0.y)-1.;
+ float t=max(0.,a-tail*.042);
+ vec3 p=p3d_Vertex.xyz*t;
+ p.y-=4.905*t*t;
+ vec4 clip=p3d_ModelViewProjectionMatrix*vec4(p,1.);
+ vec2 v=(p3d_ModelViewProjectionMatrix*vec4(p3d_Vertex.xyz-vec3(0.,9.81*t,0.),0.)).xy;
+ vec2 side=vec2(-v.y,v.x)/max(.0001,length(v));
+ clip.xy+=sign(p3d_MultiTexCoord0.y)*side*(.0019-.0013*tail)*clip.w;
+ gl_Position=clip;
+ light=vec4(p3d_Color.rgb,(1.-tail*.6)*(1.-smoothstep(.47,1.14,a)));
+}''',fragment='''#version 130
+in vec4 light;
+out vec4 fragColor;
+void main(){fragColor=light;}
+''')
+        v=[];c=[];uv=[];edges=[]
+        for i in range(196):
+            velocity=(-rng.uniform(.5,5.25),rng.uniform(-2.2,3.5),rng.uniform(-3.2,3.2))
+            delay=rng.random()*.19
+            rgb=(1.,rng.uniform(.55,.98),.26,1.) if i%4 else (.44,.9,1.,1.)
+            v.extend([velocity]*4);c.extend([rgb]*4);uv.extend([(delay,k) for k in (-1,1,2,-2)])
+            edges.append((4*i,4*i+1,4*i+2,4*i+3))
+        self.sparks=prop(parent=self.root,model=Mesh(vertices=v,triangles=edges,colors=c,uvs=uv,mode='triangle'),double_sided=True,shader=shader)
+        self.sparks.set_depth_write(False)
+        self.sparks.model.node().setBounds(OmniBoundingVolume())
+        self.sparks.model.node().setFinal(True)
+        self.sparks.set_shader_input('age',0.)
     def update(self,t):
         t=max(0,t-.15)
-        if t==0:return
-        if not self.root.enabled and t<.95:
-            self.g['sound']('impact')
-            self.root.enabled=True
+        if not t:return
+        g=self.g;p=g['player'];scale=g['HOME_SCALE']
+        if not self.fired:
+            self.fired=True
+            g['sound']('impact');g['sound']('ear_ring')
+            if 3.12<p.x/scale<6.9 and -2.25<p.z/scale<1.68:
+                self.origin=Vec3(p.position)
+                self.reeling=True
         u=min(1,t/.62)
         self.lid.position=(6.575-.72*u,1.73-1.695*u*u,-1.59-.57*u)
         self.lid.rotation_z=90*u
-        self.root.enabled=t<.95 and bool(self.g['settings']['effects'])
-        if self.root.enabled:
-            for i,(s,v) in enumerate(self.bits):
-                s.position=v*t+Vec3(0,-5*t*t,0)
-                s.rotation_z=230*t+i*97
-                s.enabled=s.y>-1.63 and t<.58+i*.011
+        self.root.enabled=t<1.33 and bool(g['settings']['effects'])
+        if self.root.enabled:self.sparks.set_shader_input('age',float(t))
+        self.stunned=self.reeling and t<1.56
+        if not self.stunned:return
+        # Stay inside the hall, away from the live cables and both door jambs.
+        u=max(0,min(1,(t-.1)/.36));k=1-(1-u)**3
+        goal=Vec3(3.62*scale,self.origin.y,-1.37*scale)
+        p.position=self.origin+(goal-self.origin)*k
+        g['camera'].rotation_z=4.6*sin(k*2.8)*min(1,(1.56-t)/.49) if g['settings']['effects'] else 0
+        p.camera_pivot.y=1.78-.28*k*min(1,(1.56-t)/.51)
+    def finish_frame(self):
+        if not self.reeling:return
+        g=self.g
+        g['player'].speed*=.70
+        if self.stunned:
+            age=g['aftermath'].collapse.time-g['aftermath'].collapse.hall-.15
+            blink=max(0,min(1,(age-.26)/.15,(1.52-age)/.6))
+            g['shade'].color=color.rgba32(0,1,4,int(255*blink))
+        else:
+            g['camera'].rotation_z=0

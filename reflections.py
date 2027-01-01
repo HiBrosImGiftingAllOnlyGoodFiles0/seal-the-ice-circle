@@ -3,9 +3,11 @@ The primary view and the reflected lens share the same projection matrix.
 """
 from panda3d.core import (Plane,Point3,Vec3,Vec4,BitMask32,Texture,NodePath,
                           CullFaceAttrib,Mat4)
+from panda3d.core import Point4
 from ursina import Shader,scene,camera,color
 
 REFLECTIONS=BitMask32.bit(11)
+INSIDE=BitMask32.bit(12)
 VERTEX="""#version 130
 uniform mat4 p3d_ModelViewProjectionMatrix;
 uniform mat4 capture_mvp;
@@ -89,6 +91,8 @@ class Bathroom:
         self.g=g
         self.passes=[]
         self.surfaces=[]
+        self.primary=g['app'].cam.node()
+        self.normal_mask=self.primary.getCameraMask()
         self.level=0
         self.frame=0
         scene.set_shader_input('cut_plane',Vec4(0,0,0,1))
@@ -96,6 +100,7 @@ class Bathroom:
         camera.ui.hide(REFLECTIONS)
         if not g['SMOKE']:g['app'].taskMgr.add(self.tick,'seal-planar',sort=45)
     def detach(self):
+        self.primary.setCameraMask(self.normal_mask)
         self.surfaces=[]
         for r in self.passes:r.target.setActive(False)
     def allocate(self):
@@ -127,6 +132,11 @@ class Bathroom:
                scale=(3.77,3.77),double_sided=True,shader=floor_gloss)
         tile.set_depth_write(False)
         self.surfaces=[mirror,g['water_obj'],tile]
+        # Conservative clip-space bounds. Never sample a mirror recursively.
+        self.extents=[]
+        for obj in self.surfaces:
+            lo,hi=obj.model.getTightBounds(obj.model)
+            self.extents.append(tuple(Point4(x,y,z,1) for x in (lo.x,hi.x) for y in (lo.y,hi.y) for z in (lo.z,hi.z)))
         for e in (mirror,tile):e.set_shader_input('film',g['texload']('assets/surfaces/noise_256.jpg'))
         # The only opening looks into the entrance hall. Exclude rooms
         # beyond its solid back wall from all additional camera passes.
@@ -136,6 +146,11 @@ class Bathroom:
             if b.isEmpty() or b.isInfinite():continue
             if b.getCenter().x+b.getRadius()<2.8 or b.getCenter().z-b.getRadius()>0.4:
                 obj.hide(REFLECTIONS)
+            # When the door is fully outside the camera frustum, no ray can
+            # reach props wholly outside the room. Leave collision masks intact.
+            c=b.getCenter();r=b.getRadius()
+            if c.x+r<6.8 or c.z-r> -1.8 or c.z+r< -6.2:obj.hide(INSIDE)
+        self.doorway=[Point4(7,y,z,1) for y in (-.1,2.38) for z in (-5.16,-2.84)]
         self.allocate()
     def tick(self,task=None):
         if self.surfaces:
@@ -149,6 +164,14 @@ class Bathroom:
         forward=app.cam.getQuat(app.render).getForward()
         here=(pos.x>2.4 and -4.3<pos.z<-.55 and g['night'] and not g['menu'].enabled
               and not g['options'].enabled and not g['pause_panel'].enabled)
+        inside=False
+        if here and pos.x>4.32 and -3.55<pos.z< -1.26 and not g['ruined'] and not g['aftermath']:
+            mat=g['world'].getMat(app.cam)*app.cam.node().getLens().getProjectionMat()
+            portal=[mat.xform(q) for q in self.doorway]
+            inside=all(q.w<=0 for q in portal) or any(all(q[a]*d>1.03*q.w for q in portal)
+                                                       for a in (0,1) for d in (-1,1))
+        mask=INSIDE if inside else self.normal_mask
+        if self.primary.getCameraMask()!=mask:self.primary.setCameraMask(mask)
         self.frame+=1
         if here:
             self.surfaces[0].set_shader_input('wet',g['water']/100.)
@@ -168,12 +191,25 @@ class Bathroom:
             # Keep the projection paired with the captured texture between
             # updates. Prioritise the mirror and stagger water and wet tiles.
             mvp=e.model.getMat(app.cam)*app.cam.node().getLens().getProjectionMat()
+            corners=[mvp.xform(q) for q in self.extents[i]]
+            if all(q.w<=0 for q in corners) or any(all(q[axis]*sign>q.w*1.015 for q in corners)
+                                                   for axis in (0,1) for sign in (-1,1)):
+                r.target.setActive(False)
+                r.projection=None
+                continue
             fresh=r.projection is None
             moving=fresh or not r.projection.almostEqual(mvp,.0002)
+            # Projective UVs stay valid when the viewer only rotates. Refresh
+            # dynamic objects at the idle cadence while the old view covers it.
+            if not fresh and moving and (pos-r.eye).lengthSquared()<.000004:
+                old=[r.projection.xform(q) for q in self.extents[i]]
+                if all(q.w>0 and max(abs(q.x),abs(q.y))<q.w*.985 for q in old):
+                    moving=False
             cadence=((2,4,6),(2,3,4),(2,3,4))[self.level-1][i] if moving else (5,7,12)[i]
             if fresh or (self.frame+i)%cadence==0:
                 r.capture(app,Vec3(0,0,-1) if i==0 else Vec3(0,1,0),point)
                 e.set_shader_input('capture_mvp',mvp)
+                r.eye=pos
                 r.projection=mvp
                 r.count+=1
             else:r.target.setActive(False)

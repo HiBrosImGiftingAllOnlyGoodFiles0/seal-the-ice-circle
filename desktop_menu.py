@@ -70,7 +70,7 @@ class DesktopMenu:
         line(self.left,.235,-.276,.47,.0014,color.rgba32(184,212,220,103))
         self.keys=label(self.left,0,-.332,'',.79,muted)
         self.resume=label(self.left,0,-.374,'',.83,gold)
-        label(self.left,0,-.435,'BETA   0.9.0    /    02    /    EMBER    •    PC',.72,muted)
+        label(self.left,0,-.435,'BETA   0.9.1    /    EMBER    •    PC',.72,muted)
         line(self.right,-.066,-.414,.141,.046,color.rgba32(6,28,42,175))
         label(self.right,-.019,-.414,'02 : 17',.87,ink,.5)
         self.select(0)

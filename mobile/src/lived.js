@@ -14,7 +14,13 @@ export function livedIn(w,g,burn,wood,dark,metal,brass){
    b(x+.257,h*.57,z+i*.082,.05,.18,.03,brass)
   }
  }
- cabinet(2.11,3.02,2.53,1.1);cabinet(2.11,5.74,.54,.54)
+ if(!burn)cabinet(2.11,3.02,2.53,1.1)
+ else {
+  // The cabinet has burned away. Keep the impact zone against the wall clear.
+  b(1.9,1.15,3.02,.036,2.3,1.09,scorch)
+  for(let i=0;i<7;i++)b(1.98,.018+i*.006,2.6+i*.14,.2,.036,.11,scorch)
+ }
+ cabinet(2.11,5.74,.54,.54)
  b(3.89,.18,6.78,.42,.36,.51,dark);b(3.89,.377,6.78,.46,.065,.51,wood)
  w.obstacle(3.89,6.78,.42,.51)
  for(let i=0;i<4;i++){
